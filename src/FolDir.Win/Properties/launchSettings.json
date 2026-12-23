@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "FolDir.Win (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "FolDir.Win (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
