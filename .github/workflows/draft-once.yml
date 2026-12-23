@@ -1,0 +1,20 @@
+# 一時的なもの。確認済みのビルド結果を下書きのリリースに入れたら削除する。
+name: draft-once
+on:
+  pull_request:
+    paths: ['.github/workflows/draft-once.yml']
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          gh run download 51357841454 -D a
+          for f in a/screen-*/*.png; do mv "$f" "$(dirname "$f").png"; done
+          sha256sum a/*/*.zip
+          gh release create v0.1.0 --draft --target 4b9fc0e1d97efc0732acc866bd5ea93217b5ca4c --title v0.1.0 --notes 準備中 a/*/*.zip a/*.png
