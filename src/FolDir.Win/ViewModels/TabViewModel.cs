@@ -132,6 +132,7 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         Message = message.Length > 0 ? message : entries.Count == 0 ? "このフォルダーは空です。" : "";
         Debug.WriteLine($"Loaded {entries.Count} items in {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms: {path}");
         Loaded?.Invoke(select);
+        MemoryTrimmer.Request();
         if (message.Length > 0) return;
         _ = ReadBranchesAsync();
         await WatchAsync(path, ct);
@@ -347,5 +348,6 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         _load.Cancel();
         StopWatching();
         _headWatcher?.Dispose();
+        MemoryTrimmer.Request();
     }
 }

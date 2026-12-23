@@ -45,9 +45,11 @@ namespace FolDir.Win
             };
             DetailsToggle.IsChecked = _settings.ShowDetailsPane;
             DetailsHost.Visibility = _settings.ShowDetailsPane ? Visibility.Visible : Visibility.Collapsed;
-            IconSizeSlider.Minimum = AppSettings.MinIconSize;
+            // 範囲を決めた時点で値が動き、保存してある大きさを上書きしてしまうので、先に控えておく。
+            double iconSize = _settings.IconSize;
             IconSizeSlider.Maximum = AppSettings.MaxIconSize;
-            IconSizeSlider.Value = _settings.IconSize;
+            IconSizeSlider.Minimum = AppSettings.MinIconSize;
+            IconSizeSlider.Value = iconSize;
             UpdateViewSwitch();
             Sidebar.ItemsSource = _navigation;
             // TreeView は中クリックを処理済みにするので、処理済みのイベントも受け取る。

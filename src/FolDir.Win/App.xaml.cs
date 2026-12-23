@@ -39,6 +39,30 @@ namespace FolDir.Win
         /// <summary>
         /// Initializes the singleton application object.
         /// </summary>
+        // Native AOT で発行すると、コードで new していない WinUI の型は削られ、as や is での変換がいつも失敗する。
+        // 画面の部品をたどるときに変換する型を、ここでまとめて残す。
+        [WinRT.DynamicWindowsRuntimeCast(typeof(Border))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(BreadcrumbBarItem))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(Button))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(Control))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(Grid))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(GridViewItem))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(Image))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(ItemsStackPanel))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(ItemsWrapGrid))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(ListViewItem))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(MenuFlyout))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(ScrollViewer))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(TabViewItem))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(TextBlock))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(TextBox))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(TreeViewItem))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(Microsoft.UI.Xaml.Controls.Primitives.ScrollBar))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(Microsoft.UI.Xaml.Controls.Primitives.SelectorItem))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(Microsoft.UI.Xaml.Media.Imaging.BitmapSource))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(FontFamily))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
+        [WinRT.DynamicWindowsRuntimeCast(typeof(UIElement))]
         public App()
         {
             InitializeComponent();
