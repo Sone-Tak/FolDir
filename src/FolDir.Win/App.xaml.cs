@@ -50,8 +50,9 @@ namespace FolDir.Win
         /// <param name="args">Details about the launch request and process.</param>
         protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
-            Window = new MainWindow();
+            // ページの生成中にも使われるため、ウィンドウより先に設定する。
             DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
+            Window = new MainWindow();
             Window.Activate();
         }
     }

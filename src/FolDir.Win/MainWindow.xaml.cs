@@ -1,15 +1,11 @@
+using FolDir.Win.Services;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
-
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
+using Windows.Graphics;
 
 namespace FolDir.Win
 {
-    /// <summary>
-    /// The application window. This hosts a Frame that displays pages. Add your
-    /// UI and logic to MainPage.xaml / MainPage.xaml.cs instead of here so you
-    /// can use Page features such as navigation events and the Loaded lifecycle.
-    /// </summary>
+    /// <summary>The application window. This hosts a Frame that displays <see cref="MainPage"/>.</summary>
     public sealed partial class MainWindow : Window
     {
         public MainWindow()
@@ -17,12 +13,34 @@ namespace FolDir.Win
             InitializeComponent();
 
             ExtendsContentIntoTitleBar = true;
-            SetTitleBar(AppTitleBar);
+            AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+            AppWindow.SetIcon(Path.Join(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
 
-            AppWindow.SetIcon("Assets/AppIcon.ico");
+            var settings = AppSettings.Current;
+            if (settings.WindowWidth > 400 && settings.WindowHeight > 300)
+            {
+                AppWindow.Resize(new SizeInt32(settings.WindowWidth, settings.WindowHeight));
+            }
+            Closed += (_, _) =>
+            {
+                if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Restored })
+                {
+                    settings.WindowWidth = AppWindow.Size.Width;
+                    settings.WindowHeight = AppWindow.Size.Height;
+                }
+                settings.Save();
+            };
 
-            // Navigate the root frame to the main page on startup.
             RootFrame.Navigate(typeof(MainPage));
+        }
+
+        /// <summary>つかんでウィンドウを動かせる部分と、OS の最小化ボタンなどに空ける幅を設定する。</summary>
+        public void UseTitleBar(FrameworkElement dragRegion)
+        {
+            SetTitleBar(dragRegion);
+            void Reserve() => dragRegion.MinWidth = AppWindow.TitleBar.RightInset / (Content?.XamlRoot?.RasterizationScale ?? 1.0) + 48;
+            Reserve();
+            SizeChanged += (_, _) => Reserve();
         }
     }
 }

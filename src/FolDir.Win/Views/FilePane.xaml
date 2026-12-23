@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="FolDir.Win.Views.FilePane"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:FolDir.Win.Views">
+    <UserControl.Resources>
+        <MenuFlyout x:Key="ItemMenu" Opening="OnItemMenuOpening">
+            <MenuFlyoutItem x:Name="OpenItem" Text="開く" Click="OnOpen">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8E5;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem x:Name="OpenTabItem" Text="新しいタブで開く" Click="OnOpenInNewTab">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A7;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem x:Name="OpenLocationItem" Text="ファイルの場所を開く" Click="OnOpenLocation">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE838;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem Text="切り取り" Click="OnCut" KeyboardAcceleratorTextOverride="Ctrl+X">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8C6;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="コピー" Click="OnCopy" KeyboardAcceleratorTextOverride="Ctrl+C">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8C8;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="パスのコピー" Click="OnCopyPath" KeyboardAcceleratorTextOverride="Ctrl+Shift+C">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE71B;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem x:Name="RenameItem" Text="名前の変更" Click="OnRename" KeyboardAcceleratorTextOverride="F2">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8AC;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="削除" Click="OnDelete" KeyboardAcceleratorTextOverride="Del">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74D;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem x:Name="PinItem" Text="クイック アクセスにピン留めする" Click="OnPin">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE718;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem x:Name="PropertiesItem" Text="プロパティ" Click="OnProperties" KeyboardAcceleratorTextOverride="Alt+Enter">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE90F;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="その他のオプションを確認" Click="OnShellMenu">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE712;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+        </MenuFlyout>
+
+        <MenuFlyout x:Key="FolderMenu" Opening="OnFolderMenuOpening">
+            <MenuFlyoutItem Text="新しいフォルダー" Click="OnNewFolder" KeyboardAcceleratorTextOverride="Ctrl+Shift+N">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8F4;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="新しいテキスト ファイル" Click="OnNewTextFile">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A5;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem x:Name="PasteItem" Text="貼り付け" Click="OnPaste" KeyboardAcceleratorTextOverride="Ctrl+V">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE77F;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="最新の情報に更新" Click="OnRefresh" KeyboardAcceleratorTextOverride="F5">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE72C;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem Text="ターミナルで開く" Click="OnTerminal">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE756;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="プロパティ" Click="OnFolderProperties">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE90F;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+        </MenuFlyout>
+
+        <!-- 行の中身は ContainerContentChanging で直接設定する。順番を変えるときは FilePane.xaml.cs の Bind も直すこと。 -->
+        <DataTemplate x:Key="DetailsTemplate">
+            <Grid Height="32">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="36" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="0" />
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="100" />
+                </Grid.ColumnDefinitions>
+                <Image Width="20" Height="20" HorizontalAlignment="Center" />
+                <TextBlock Grid.Column="1" Margin="4,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" Margin="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Grid.Column="3" Margin="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Grid.Column="4" Margin="8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Grid.Column="5" Margin="8,0,16,0" VerticalAlignment="Center" TextAlignment="Right" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="TileTemplate">
+            <Grid Padding="6,8,6,4" RowSpacing="6">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="36" />
+                </Grid.RowDefinitions>
+                <Image Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="1" FontSize="12" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid x:Name="Root">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 列見出し。各列の幅は行と同じ値を使う。 -->
+        <Grid x:Name="Header" Padding="11,4,5,2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="36" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="0" />
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="180" />
+                <ColumnDefinition Width="100" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="NameHeader" Grid.Column="1" Margin="-12,0,4,0" Tag="Name" Click="OnHeaderClick" Style="{StaticResource ColumnHeaderButtonStyle}" />
+            <TextBlock Grid.Column="2" Text="場所" Margin="8,0" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Button x:Name="ModifiedHeader" Grid.Column="3" Tag="Modified" Click="OnHeaderClick" Style="{StaticResource ColumnHeaderButtonStyle}" />
+            <Button x:Name="TypeHeader" Grid.Column="4" Tag="Type" Click="OnHeaderClick" Style="{StaticResource ColumnHeaderButtonStyle}" />
+            <Button x:Name="SizeHeader" Grid.Column="5" Margin="0,0,8,0" Tag="Size" Click="OnHeaderClick" Style="{StaticResource ColumnHeaderButtonStyle}" HorizontalContentAlignment="Right" />
+            <local:Splitter x:Name="ModifiedSplitter" Grid.Column="3" HorizontalAlignment="Left" Margin="-4,0,0,0" />
+            <local:Splitter x:Name="TypeSplitter" Grid.Column="4" HorizontalAlignment="Left" Margin="-4,0,0,0" />
+            <local:Splitter x:Name="SizeSplitter" Grid.Column="5" HorizontalAlignment="Left" Margin="-4,0,0,0" />
+        </Grid>
+
+        <ListView
+            x:Name="DetailsList"
+            Grid.Row="1"
+            Padding="4,0,4,8"
+            SelectionMode="Extended"
+            IsDoubleTapEnabled="True"
+            CanDragItems="True"
+            AllowDrop="True"
+            ShowsScrollingPlaceholders="False"
+            AutomationProperties.Name="ファイル一覧"
+            ItemTemplate="{StaticResource DetailsTemplate}">
+            <ListView.ItemContainerTransitions>
+                <TransitionCollection />
+            </ListView.ItemContainerTransitions>
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="MinHeight" Value="32" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                </Style>
+            </ListView.ItemContainerStyle>
+        </ListView>
+
+        <GridView
+            x:Name="TileGrid"
+            Grid.Row="1"
+            Padding="12,8,12,12"
+            Visibility="Collapsed"
+            SelectionMode="Extended"
+            IsDoubleTapEnabled="True"
+            CanDragItems="True"
+            AllowDrop="True"
+            ShowsScrollingPlaceholders="False"
+            AutomationProperties.Name="ファイル一覧"
+            ItemTemplate="{StaticResource TileTemplate}">
+            <GridView.ItemContainerTransitions>
+                <TransitionCollection />
+            </GridView.ItemContainerTransitions>
+            <GridView.ItemContainerStyle>
+                <Style TargetType="GridViewItem" BasedOn="{StaticResource DefaultGridViewItemStyle}">
+                    <Setter Property="Margin" Value="2" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                </Style>
+            </GridView.ItemContainerStyle>
+        </GridView>
+
+        <!-- 名前の変更に使う入力欄。行ごとには持たず、1 つを対象の上に重ねる。 -->
+        <Canvas Grid.Row="1">
+            <TextBox x:Name="RenameBox" Visibility="Collapsed" MinHeight="28" Padding="6,3" AutomationProperties.Name="新しい名前" />
+        </Canvas>
+
+        <TextBlock
+            Grid.Row="1"
+            Margin="24,56,24,0"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Top"
+            TextAlignment="Center"
+            TextWrapping="Wrap"
+            IsHitTestVisible="False"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Text="{x:Bind Tab.Message, Mode=OneWay}" />
+        <ProgressBar Grid.Row="1" VerticalAlignment="Top" IsIndeterminate="{x:Bind Tab.IsLoading, Mode=OneWay}" Visibility="{x:Bind Tab.IsLoading, Mode=OneWay}" />
+        <local:HomeView x:Name="HomePanel" x:Load="False" Grid.RowSpan="2" />
+    </Grid>
+</UserControl>

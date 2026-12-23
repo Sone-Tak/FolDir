@@ -3,28 +3,241 @@
     x:Class="FolDir.Win.MainPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:local="using:FolDir.Win"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    mc:Ignorable="d">
+    xmlns:views="using:FolDir.Win.Views"
+    xmlns:vm="using:FolDir.Win.ViewModels"
+    KeyboardAcceleratorPlacementMode="Hidden">
+    <Page.Resources>
+        <!-- 選択中のタブと、その下のツールバーをひと続きに見せる。 -->
+        <SolidColorBrush x:Key="TabViewBackground" Color="Transparent" />
+    </Page.Resources>
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="T" Modifiers="Control" Invoked="OnNewTabKey" />
+        <KeyboardAccelerator Key="W" Modifiers="Control" Invoked="OnCloseTabKey" />
+        <KeyboardAccelerator Key="Tab" Modifiers="Control" Invoked="OnNextTabKey" />
+        <KeyboardAccelerator Key="Tab" Modifiers="Control,Shift" Invoked="OnPreviousTabKey" />
+        <KeyboardAccelerator Key="Left" Modifiers="Menu" Invoked="OnBackKey" />
+        <KeyboardAccelerator Key="Right" Modifiers="Menu" Invoked="OnForwardKey" />
+        <KeyboardAccelerator Key="Up" Modifiers="Menu" Invoked="OnUpKey" />
+        <KeyboardAccelerator Key="F5" Invoked="OnRefreshKey" />
+        <KeyboardAccelerator Key="L" Modifiers="Control" Invoked="OnAddressKey" />
+        <KeyboardAccelerator Key="D" Modifiers="Menu" Invoked="OnAddressKey" />
+        <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnSearchKey" />
+        <KeyboardAccelerator Key="F3" Invoked="OnSearchKey" />
+        <KeyboardAccelerator Key="N" Modifiers="Control,Shift" Invoked="OnNewFolderKey" />
+    </Page.KeyboardAccelerators>
 
-    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
-        <TextBlock
-            Text="{x:Bind ViewModel.Greeting, Mode=OneWay}"
-            Style="{StaticResource TitleTextBlockStyle}" />
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-            <Button Command="{x:Bind ViewModel.IncrementCommand}">
-                <FontIcon Glyph="&#xE710;" FontSize="14" />
-            </Button>
-            <TextBlock
-                Text="{x:Bind ViewModel.Counter, Mode=OneWay}"
-                VerticalAlignment="Center"
-                MinWidth="40"
-                TextAlignment="Center"
-                Style="{StaticResource BodyStrongTextBlockStyle}" />
-            <Button Command="{x:Bind ViewModel.DecrementCommand}">
-                <FontIcon Glyph="&#xE738;" FontSize="14" />
-            </Button>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TabView
+            x:Name="Tabs"
+            VerticalAlignment="Bottom"
+            Height="40"
+            IsAddTabButtonVisible="True"
+            CanReorderTabs="True"
+            CanDragTabs="True"
+            AddTabButtonClick="OnAddTabClick"
+            TabCloseRequested="OnTabCloseRequested"
+            SelectionChanged="OnTabSelectionChanged">
+            <TabView.TabStripHeader>
+                <Image Source="Assets/Square44x44Logo.targetsize-24_altform-unplated.png" Width="16" Height="16" Margin="16,0,8,0" />
+            </TabView.TabStripHeader>
+            <TabView.TabStripFooter>
+                <Grid x:Name="DragRegion" Background="Transparent" />
+            </TabView.TabStripFooter>
+        </TabView>
+
+        <!-- 移動・アドレス・検索 -->
+        <StackPanel Grid.Row="1" Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}">
+            <Grid Padding="8,6,12,6" ColumnSpacing="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="SearchColumn" Width="260" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BackButton" Click="OnBack" Style="{StaticResource ToolButtonStyle}" ToolTipService.ToolTip="戻る (Alt + ←)" AutomationProperties.Name="戻る">
+                    <FontIcon Glyph="&#xE72B;" FontSize="14" />
+                </Button>
+                <Button x:Name="ForwardButton" Grid.Column="1" Click="OnForward" Style="{StaticResource ToolButtonStyle}" ToolTipService.ToolTip="進む (Alt + →)" AutomationProperties.Name="進む">
+                    <FontIcon Glyph="&#xE72A;" FontSize="14" />
+                </Button>
+                <Button x:Name="UpButton" Grid.Column="2" Click="OnUp" Style="{StaticResource ToolButtonStyle}" ToolTipService.ToolTip="上へ (Alt + ↑)" AutomationProperties.Name="上へ">
+                    <FontIcon Glyph="&#xE74A;" FontSize="14" />
+                </Button>
+                <Button Grid.Column="3" Click="OnRefresh" Style="{StaticResource ToolButtonStyle}" ToolTipService.ToolTip="最新の情報に更新 (F5)" AutomationProperties.Name="最新の情報に更新">
+                    <FontIcon Glyph="&#xE72C;" FontSize="14" />
+                </Button>
+
+                <Grid Grid.Column="4" Margin="8,0">
+                    <Border x:Name="Crumbs" Height="34" Padding="12,0" CornerRadius="4" BorderThickness="1"
+                            Background="{ThemeResource ControlFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                            Tapped="OnCrumbsTapped">
+                        <BreadcrumbBar x:Name="Breadcrumb" VerticalAlignment="Center" ItemClicked="OnBreadcrumbClicked" />
+                    </Border>
+                    <AutoSuggestBox
+                        x:Name="AddressBox"
+                        Visibility="Collapsed"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="アドレス"
+                        TextChanged="OnAddressTextChanged"
+                        QuerySubmitted="OnAddressSubmitted"
+                        KeyDown="OnAddressKeyDown"
+                        LostFocus="OnAddressLostFocus" />
+                </Grid>
+
+                <AutoSuggestBox
+                    x:Name="SearchBox"
+                    Grid.Column="5"
+                    VerticalAlignment="Center"
+                    QueryIcon="Find"
+                    AutomationProperties.Name="検索"
+                    TextChanged="OnSearchTextChanged"
+                    QuerySubmitted="OnSearchSubmitted"
+                    KeyDown="OnSearchKeyDown" />
+            </Grid>
+
+            <!-- 操作 -->
+            <Grid Padding="8,0,12,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button x:Name="NewButton" Style="{StaticResource ToolButtonStyle}" AutomationProperties.Name="新規作成">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE710;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="新規作成" />
+                            <FontIcon Glyph="&#xE70D;" FontSize="8" />
+                        </StackPanel>
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                <MenuFlyoutItem Text="フォルダー" Click="OnNewFolder" KeyboardAcceleratorTextOverride="Ctrl+Shift+N">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8F4;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="テキスト ファイル" Click="OnNewTextFile">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A5;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Border Width="1" Height="20" Margin="6,0" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                    <Button x:Name="CutButton" Click="OnCut" Style="{StaticResource ToolButtonStyle}" ToolTipService.ToolTip="切り取り (Ctrl + X)" AutomationProperties.Name="切り取り">
+                        <FontIcon Glyph="&#xE8C6;" FontSize="16" />
+                    </Button>
+                    <Button x:Name="CopyButton" Click="OnCopy" Style="{StaticResource ToolButtonStyle}" ToolTipService.ToolTip="コピー (Ctrl + C)" AutomationProperties.Name="コピー">
+                        <FontIcon Glyph="&#xE8C8;" FontSize="16" />
+                    </Button>
+                    <Button x:Name="PasteButton" Click="OnPaste" Style="{StaticResource ToolButtonStyle}" ToolTipService.ToolTip="貼り付け (Ctrl + V)" AutomationProperties.Name="貼り付け">
+                        <FontIcon Glyph="&#xE77F;" FontSize="16" />
+                    </Button>
+                    <Button x:Name="RenameButton" Click="OnRename" Style="{StaticResource ToolButtonStyle}" ToolTipService.ToolTip="名前の変更 (F2)" AutomationProperties.Name="名前の変更">
+                        <FontIcon Glyph="&#xE8AC;" FontSize="16" />
+                    </Button>
+                    <Button x:Name="DeleteButton" Click="OnDelete" Style="{StaticResource ToolButtonStyle}" ToolTipService.ToolTip="削除 (Delete)" AutomationProperties.Name="削除">
+                        <FontIcon Glyph="&#xE74D;" FontSize="16" />
+                    </Button>
+                    <Border Width="1" Height="20" Margin="6,0" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                    <Button Style="{StaticResource ToolButtonStyle}" AutomationProperties.Name="並べ替え">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE8CB;" FontSize="14" />
+                            <TextBlock Text="並べ替え" />
+                            <FontIcon Glyph="&#xE70D;" FontSize="8" />
+                        </StackPanel>
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedLeft" Opening="OnSortMenuOpening">
+                                <RadioMenuFlyoutItem x:Name="SortByName" Text="名前" Tag="Name" GroupName="Sort" Click="OnSort" />
+                                <RadioMenuFlyoutItem x:Name="SortByModified" Text="更新日時" Tag="Modified" GroupName="Sort" Click="OnSort" />
+                                <RadioMenuFlyoutItem x:Name="SortByType" Text="種類" Tag="Type" GroupName="Sort" Click="OnSort" />
+                                <RadioMenuFlyoutItem x:Name="SortBySize" Text="サイズ" Tag="Size" GroupName="Sort" Click="OnSort" />
+                                <MenuFlyoutSeparator />
+                                <RadioMenuFlyoutItem x:Name="SortAscending" Text="昇順" Tag="Ascending" GroupName="Order" Click="OnSort" />
+                                <RadioMenuFlyoutItem x:Name="SortDescending" Text="降順" Tag="Descending" GroupName="Order" Click="OnSort" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button Style="{StaticResource ToolButtonStyle}" AutomationProperties.Name="表示">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE8A9;" FontSize="14" />
+                            <TextBlock Text="表示" />
+                            <FontIcon Glyph="&#xE70D;" FontSize="8" />
+                        </StackPanel>
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedLeft" Opening="OnViewMenuOpening">
+                                <RadioMenuFlyoutItem x:Name="ViewDetails" Text="詳細" Tag="Details" GroupName="View" Click="OnView" />
+                                <RadioMenuFlyoutItem x:Name="ViewMedium" Text="中アイコン" Tag="MediumIcons" GroupName="View" Click="OnView" />
+                                <RadioMenuFlyoutItem x:Name="ViewLarge" Text="大アイコン" Tag="LargeIcons" GroupName="View" Click="OnView" />
+                                <MenuFlyoutSeparator />
+                                <ToggleMenuFlyoutItem x:Name="ShowExtensions" Text="ファイル名拡張子" Click="OnToggleExtensions" />
+                                <ToggleMenuFlyoutItem x:Name="ShowHidden" Text="隠しファイル" Click="OnToggleHidden" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+                <ToggleButton x:Name="DetailsToggle" Grid.Column="1" Height="32" Click="OnToggleDetails" AutomationProperties.Name="詳細ウィンドウ" ToolTipService.ToolTip="詳細ウィンドウ">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE90D;" FontSize="14" />
+                        <TextBlock Text="詳細" />
+                    </StackPanel>
+                </ToggleButton>
+            </Grid>
+            <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
         </StackPanel>
-    </StackPanel>
+
+        <!-- 本体 -->
+        <Grid Grid.Row="2" Background="{ThemeResource LayerOnMicaBaseAltFillColorDefaultBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="SidebarColumn" Width="240" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TreeView
+                x:Name="Sidebar"
+                Padding="4,8,4,8"
+                SelectionMode="Single"
+                CanDragItems="False"
+                CanReorderItems="False"
+                AllowDrop="False"
+                AutomationProperties.Name="ナビゲーション"
+                Expanding="OnSidebarExpanding"
+                Collapsed="OnSidebarCollapsed"
+                ItemInvoked="OnSidebarInvoked">
+                <TreeView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:NavNode">
+                        <TreeViewItem
+                            ItemsSource="{x:Bind Children}"
+                            HasUnrealizedChildren="{x:Bind HasUnrealizedChildren, Mode=OneWay}"
+                            IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}"
+                            AutomationProperties.Name="{x:Bind Name}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Image Width="16" Height="16" Source="{x:Bind Icon, Mode=OneWay}" />
+                                <TextBlock Text="{x:Bind Name}" />
+                            </StackPanel>
+                        </TreeViewItem>
+                    </DataTemplate>
+                </TreeView.ItemTemplate>
+            </TreeView>
+            <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" Background="{ThemeResource LayerFillColorDefaultBrush}">
+                <Grid x:Name="PaneHost" />
+            </Border>
+            <views:Splitter x:Name="SidebarSplitter" Grid.Column="1" HorizontalAlignment="Left" Margin="-4,0,0,0" />
+            <Border x:Name="DetailsHost" Grid.Column="2" Width="300" Visibility="Collapsed" BorderThickness="1,0,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+                <views:DetailsPane x:Name="Details" />
+            </Border>
+            <InfoBar x:Name="ErrorBar" Grid.Column="1" Severity="Error" VerticalAlignment="Bottom" Margin="16" />
+        </Grid>
+
+        <!-- ステータス -->
+        <Grid Grid.Row="3" Height="28" Padding="16,0" Background="{ThemeResource LayerOnMicaBaseAltFillColorDefaultBrush}">
+            <TextBlock x:Name="StatusText" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Grid>
+    </Grid>
 </Page>

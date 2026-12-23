@@ -17,7 +17,7 @@
   <mp:PhoneIdentity PhoneProductId="f206e6c8-dec8-43b1-b429-7d2bb1b48504" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
   <Properties>
-    <DisplayName>FolDir.Win</DisplayName>
+    <DisplayName>FolDir</DisplayName>
     <PublisherDisplayName>sonet</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <uap10:PackageIntegrity>
@@ -39,8 +39,8 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="FolDir.Win"
-        Description="FolDir.Win"
+        DisplayName="FolDir"
+        Description="FolDir ファイル エクスプローラー"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
