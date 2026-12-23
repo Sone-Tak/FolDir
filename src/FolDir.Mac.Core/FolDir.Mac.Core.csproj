@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../build/Mac.props" />
+  <ItemGroup>
+    <InternalsVisibleTo Include="FolDir.Mac.Core.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>io.github.sone-tak.exploremac</string>
+  <key>CFBundleName</key><string>ExploreMac</string>
+  <key>CFBundleDisplayName</key><string>ExploreMac</string>
+  <key>CFBundleExecutable</key><string>ExploreMac</string>
+  <key>CFBundleIconFile</key><string>ExploreMac</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>0.1.0</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleDevelopmentRegion</key><string>ja</string>
+  <key>CFBundleLocalizations</key><array><string>ja</string></array>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>フォルダ</string>
+      <key>CFBundleTypeRole</key><string>Viewer</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>LSItemContentTypes</key><array><string>public.folder</string></array>
+    </dict>
+  </array>
+  <key>NSDesktopFolderUsageDescription</key><string>デスクトップのファイルを表示・整理するために使います。</string>
+  <key>NSDocumentsFolderUsageDescription</key><string>書類のファイルを表示・整理するために使います。</string>
+  <key>NSDownloadsFolderUsageDescription</key><string>ダウンロードのファイルを表示・整理するために使います。</string>
+  <key>NSRemovableVolumesUsageDescription</key><string>外部ドライブのファイルを表示・整理するために使います。</string>
+  <key>NSNetworkVolumesUsageDescription</key><string>ネットワークドライブのファイルを表示・整理するために使います。</string>
+  <key>NSAppleEventsUsageDescription</key><string>Finderやターミナルで場所を開くために使います。</string>
+</dict>
+</plist>

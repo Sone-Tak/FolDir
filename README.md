@@ -2,6 +2,8 @@
 
 Windows のエクスプローラーをイメージした、軽快さと見た目を重視したファイルエクスプローラーです。
 
+このページは Windows 版の説明です。Mac 版（ExploreMac）は [docs/mac.md](docs/mac.md) にあります。
+
 ## 動かし方
 
 Visual Studio で `FolDir.slnx` を開いて F5、またはコマンドで:
@@ -53,6 +55,7 @@ dotnet test tests/FolDir.Core.Tests
 | `src/FolDir.Core` | 列挙・並べ替え・検索・差分更新・ZIP・Git のブランチなど。Windows に依存しないので、他の OS 版でも再利用できる |
 | `src/FolDir.Win` | WinUI 3 の画面と、Windows シェルとの連携（アイコン、コピー、右クリックメニュー） |
 | `tests/FolDir.Core.Tests` | Core のテスト |
+| `src/FolDir.Mac`、`FolDir.Mac.Core`、`FolDir.Mac.Platform` | Mac 版（C# + Avalonia）。`FolDir.Mac.slnx` で開き、Windows 版とは独立してビルドする |
 
 ## 速さのための方針
 

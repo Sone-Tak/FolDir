@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../build/Mac.props" />
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>ExploreMac</AssemblyName>
+    <RootNamespace>ExploreMac.App</RootNamespace>
+    <PublishAot>true</PublishAot>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <CFBundleName>ExploreMac</CFBundleName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <ProjectReference Include="../FolDir.Mac.Core/FolDir.Mac.Core.csproj" />
+    <ProjectReference Include="../FolDir.Mac.Platform/FolDir.Mac.Platform.csproj" />
+    <InternalsVisibleTo Include="FolDir.Mac.Tests" />
+  </ItemGroup>
+</Project>
