@@ -2,20 +2,20 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using ExploreMac.App.Models;
-using ExploreMac.App.Views;
-using ExploreMac.Core;
+using FolDir.Mac.Models;
+using FolDir.Mac.Views;
+using FolDir.Mac.Core;
 
-namespace ExploreMac.App.Services;
+namespace FolDir.Mac.Services;
 
 /// <summary>
-/// 実際のウィンドウで速さを測る。EXPLOREMAC_PROBE に保存先のフォルダを指定して起動したときだけ動き、
+/// 実際のウィンドウで速さを測る。FOLDIR_PROBE に保存先のフォルダを指定して起動したときだけ動き、
 /// 結果とウィンドウの画像を書き出して終了する。ファイルには手を加えない。
-/// EXPLOREMAC_PROBE_ONLY=launch なら起動だけ、EXPLOREMAC_PROBE_SEARCH に語を入れると検索も測る。
+/// FOLDIR_PROBE_ONLY=launch なら起動だけ、FOLDIR_PROBE_SEARCH に語を入れると検索も測る。
 /// </summary>
 internal static class Probe
 {
-    public static readonly string? Folder = Environment.GetEnvironmentVariable("EXPLOREMAC_PROBE");
+    public static readonly string? Folder = Environment.GetEnvironmentVariable("FOLDIR_PROBE");
 
     public static async void Run(MainWindow window)
     {
@@ -34,7 +34,7 @@ internal static class Probe
         // 開始時刻の取得は現地時間への変換を伴い、それ自体が遅いので最後に行う。
         var start = Process.GetCurrentProcess().StartTime.ToUniversalTime();
         lines.Add($"起動: ウィンドウ {(opened - start).TotalMilliseconds:F0} ms、一覧の描画 {(shown - start).TotalMilliseconds:F0} ms（{tab.Items.Count:N0} 項目）");
-        if (Environment.GetEnvironmentVariable("EXPLOREMAC_PROBE_ONLY") != "launch")
+        if (Environment.GetEnvironmentVariable("FOLDIR_PROBE_ONLY") != "launch")
         {
             // 前回の設定が残っていても、必ず詳細表示の名前順から測る。
             tab.SetView(ViewMode.Details);
@@ -57,7 +57,7 @@ internal static class Probe
             Save(window, "tiles");
             lines.Add("アイコン表示のスクロール: " + await Scroll(window, 23));
             tab.SetView(ViewMode.Details);
-            if (Environment.GetEnvironmentVariable("EXPLOREMAC_PROBE_SEARCH") is { Length: > 0 } query)
+            if (Environment.GetEnvironmentVariable("FOLDIR_PROBE_SEARCH") is { Length: > 0 } query)
             {
                 lines.Add($"検索「{query}」: " + await Measure(() => { tab.Search(""); tab.Search(query); }, () => !tab.IsSearching) + $"、{tab.Items.Count:N0} 件");
                 tab.Search("");

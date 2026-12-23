@@ -1,4 +1,4 @@
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 /// <summary>
 /// 指定フォルダ以下の名前を検索する。コールバックは専用の 1 スレッドから順に呼ぶので重ならない。

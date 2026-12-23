@@ -3,11 +3,11 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using ExploreMac.App.Controls;
-using ExploreMac.App.Services;
-using ExploreMac.Platform;
+using FolDir.Mac.Controls;
+using FolDir.Mac.Services;
+using FolDir.Mac.Platform;
 
-namespace ExploreMac.App.Views;
+namespace FolDir.Mac.Views;
 
 /// <summary>最初の画面。よく使うフォルダと、ドライブの空き容量を並べる。</summary>
 internal sealed class HomeView : ScrollViewer

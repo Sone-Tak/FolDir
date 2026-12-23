@@ -1,6 +1,6 @@
 using System.Buffers;
 
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 /// <summary>大文字小文字・全角半角・ひらがなとカタカナ・アクセントを区別しない部分一致。ASCII は速い経路を通る。</summary>
 public sealed class NameMatcher

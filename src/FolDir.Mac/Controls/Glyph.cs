@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
 
-namespace ExploreMac.App.Controls;
+namespace FolDir.Mac.Controls;
 
 /// <summary>24×24 の線画アイコン。色は周囲の文字色に従う。</summary>
 internal sealed class Glyph : Control

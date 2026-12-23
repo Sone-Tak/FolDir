@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 /// <summary>Foundation の値と .NET の値の変換。返すオブジェクトはすべて autorelease 済み。</summary>
 internal static unsafe class Foundation

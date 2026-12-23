@@ -2,14 +2,14 @@ using System.Text;
 
 
 [assembly: Xunit.v3.Parallelization(Mode = Xunit.Sdk.ParallelMode.None)]
-[assembly: AssemblyFixture(typeof(ExploreMac.Core.Tests.FakeServicesFixture))]
+[assembly: AssemblyFixture(typeof(FolDir.Mac.Core.Tests.FakeServicesFixture))]
 
-namespace ExploreMac.Core.Tests;
+namespace FolDir.Mac.Core.Tests;
 
 /// <summary>ゴミ箱の代わりに、一時フォルダへ移す偽の実装。本物のゴミ箱には触れない。</summary>
 public sealed class FakeServices : ISystemServices
 {
-    public string Trash { get; } = Directory.CreateTempSubdirectory("exploremac-trash-").FullName;
+    public string Trash { get; } = Directory.CreateTempSubdirectory("foldir-trash-").FullName;
     /// <summary>ゴミ箱へ移した直後に呼ぶ。置き換えの途中の失敗を再現する。</summary>
     public Action<string>? AfterTrash { get; set; }
 
@@ -38,7 +38,7 @@ public sealed class FakeServicesFixture : IDisposable
 
 public sealed class Sandbox : IDisposable
 {
-    public string Root { get; } = Directory.CreateTempSubdirectory("exploremac-tests-").FullName;
+    public string Root { get; } = Directory.CreateTempSubdirectory("foldir-tests-").FullName;
 
     public string At(string name) => Root + "/" + name;
 

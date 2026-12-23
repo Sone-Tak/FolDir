@@ -2,11 +2,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
-using ExploreMac.App.Controls;
-using ExploreMac.App.Models;
-using ExploreMac.App.Services;
+using FolDir.Mac.Controls;
+using FolDir.Mac.Models;
+using FolDir.Mac.Services;
 
-namespace ExploreMac.App.Views;
+namespace FolDir.Mac.Views;
 
 /// <summary>タイトルバーを兼ねるタブの列。</summary>
 internal sealed class TabStrip : DockPanel

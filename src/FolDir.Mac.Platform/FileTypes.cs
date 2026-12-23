@@ -1,4 +1,4 @@
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 /// <summary>拡張子から UTType を引く。返すオブジェクトは autorelease 済み。</summary>
 internal static class FileTypes

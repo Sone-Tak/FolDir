@@ -1,8 +1,8 @@
-namespace ExploreMac.Platform.Tests;
+namespace FolDir.Mac.Platform.Tests;
 
 internal sealed class TempFolder : IDisposable
 {
-    public string Path { get; } = Directory.CreateTempSubdirectory("ExploreMac.Platform.Tests-").FullName;
+    public string Path { get; } = Directory.CreateTempSubdirectory("FolDir.Mac.Platform.Tests-").FullName;
 
     public string File(string name, string content = "内容")
     {

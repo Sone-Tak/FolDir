@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace ExploreMac.Core.Tests;
+namespace FolDir.Mac.Core.Tests;
 
 public sealed class BackgroundTests : IDisposable
 {

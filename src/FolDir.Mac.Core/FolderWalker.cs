@@ -1,6 +1,6 @@
 using System.Runtime.ExceptionServices;
 
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 /// <summary>数本のスレッドで木を歩く。検索とフォルダサイズで使う。</summary>
 public sealed class FolderWalker

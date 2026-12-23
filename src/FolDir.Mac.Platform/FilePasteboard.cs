@@ -1,9 +1,9 @@
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 /// <summary>1 つの NSPasteboard に対するファイルの読み書き。テストは専用の名前のものを使う。</summary>
 internal sealed class FilePasteboard
 {
-    private const string CutType = "com.exploremac.pasteboard.cut";
+    private const string CutType = "com.foldir.pasteboard.cut";
 
     private static readonly nint NSPasteboard = ObjC.Class("NSPasteboard");
     private static readonly nint NSUrl = ObjC.Class("NSURL");

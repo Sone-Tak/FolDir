@@ -1,4 +1,4 @@
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 /// <summary>ほかのアプリや Finder との連携。</summary>
 public static class Workspace

@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 [StructLayout(LayoutKind.Sequential)]
 internal struct CFRange

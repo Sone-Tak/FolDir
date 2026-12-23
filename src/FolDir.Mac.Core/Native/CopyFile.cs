@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 internal static unsafe partial class CopyFileNative
 {

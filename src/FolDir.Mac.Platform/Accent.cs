@@ -1,4 +1,4 @@
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 /// <summary>システム設定で選ばれているアクセントカラー。</summary>
 public static unsafe class Accent

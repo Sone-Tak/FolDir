@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 /// <summary>クイックルックのサムネイル。</summary>
 public static class Thumbnails

@@ -2,11 +2,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
-using ExploreMac.App.Controls;
-using ExploreMac.App.Services;
-using ExploreMac.Platform;
+using FolDir.Mac.Controls;
+using FolDir.Mac.Services;
+using FolDir.Mac.Platform;
 
-namespace ExploreMac.App.Views;
+namespace FolDir.Mac.Views;
 
 /// <summary>よく使う場所の一覧。フォルダは矢印で開き、中のフォルダをツリーでたどれる。</summary>
 internal sealed class Sidebar : Border

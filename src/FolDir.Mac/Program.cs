@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Media;
 
-namespace ExploreMac.App;
+namespace FolDir.Mac;
 
 internal static class Program
 {

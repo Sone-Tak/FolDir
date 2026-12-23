@@ -1,4 +1,4 @@
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 /// <summary>ファイルのアイコン。どのスレッドからでも呼べる。</summary>
 public static class FileIcons

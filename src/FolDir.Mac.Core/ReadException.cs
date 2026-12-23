@@ -1,4 +1,4 @@
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 public sealed class ReadException : IOException
 {

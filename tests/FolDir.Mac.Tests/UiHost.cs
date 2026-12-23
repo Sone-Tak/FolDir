@@ -3,18 +3,18 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using ExploreMac.App.Services;
-using ExploreMac.App.Views;
-using ExploreMac.Core;
-using ExploreMac.Platform;
+using FolDir.Mac.Services;
+using FolDir.Mac.Views;
+using FolDir.Mac.Core;
+using FolDir.Mac.Platform;
 
-namespace ExploreMac.App.Tests;
+namespace FolDir.Mac.Tests;
 
 /// <summary>画面なしで本物のウィンドウを動かす。使う設定とフォルダは毎回作る一時フォルダの中だけ。</summary>
 internal sealed class UiHost : IDisposable
 {
-    public string Root { get; } = Path.Combine(Path.GetTempPath(), "exploremac-ui-" + Guid.NewGuid().ToString("N"));
-    private static readonly FilePasteboard Clipboard = FilePasteboard.Named("exploremac-ui-tests");
+    public string Root { get; } = Path.Combine(Path.GetTempPath(), "foldir-ui-" + Guid.NewGuid().ToString("N"));
+    private static readonly FilePasteboard Clipboard = FilePasteboard.Named("foldir-ui-tests");
     public MainWindow Window { get; private set; } = null!;
 
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
@@ -117,7 +117,7 @@ internal static class Headless
 
     private static HeadlessUnitTestSession Start()
     {
-        Environment.SetEnvironmentVariable("EXPLOREMAC_SETTINGS", Path.Combine(Path.GetTempPath(), $"exploremac-ui-settings-{Environment.ProcessId}.json"));
+        Environment.SetEnvironmentVariable("FOLDIR_SETTINGS", Path.Combine(Path.GetTempPath(), $"foldir-ui-settings-{Environment.ProcessId}.json"));
         return HeadlessUnitTestSession.StartNew(typeof(UiHost));
     }
 }

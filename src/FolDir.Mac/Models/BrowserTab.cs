@@ -1,8 +1,8 @@
 using Avalonia.Threading;
-using ExploreMac.App.Services;
-using ExploreMac.Core;
+using FolDir.Mac.Services;
+using FolDir.Mac.Core;
 
-namespace ExploreMac.App.Models;
+namespace FolDir.Mac.Models;
 
 /// <summary>1 つのタブ。場所、履歴、一覧の中身、選択を持つ。すべて UI スレッドで使う。</summary>
 internal sealed class BrowserTab : IDisposable

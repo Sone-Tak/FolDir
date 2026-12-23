@@ -7,19 +7,19 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
-using ExploreMac.App.Controls;
-using ExploreMac.App.Services;
-using ExploreMac.App.Views;
-using ExploreMac.Core;
-using ExploreMac.Platform;
+using FolDir.Mac.Controls;
+using FolDir.Mac.Services;
+using FolDir.Mac.Views;
+using FolDir.Mac.Core;
+using FolDir.Mac.Platform;
 
-namespace ExploreMac.App;
+namespace FolDir.Mac;
 
 internal sealed class App : Application
 {
     public override void Initialize()
     {
-        Name = "ExploreMac";
+        Name = "FolDir";
         // ここで設定しないと、既定の英語のメニューが使われる。
         NativeMenu.SetMenu(this, CreateMenu());
         SystemServices.Current = new MacServices();
@@ -89,13 +89,13 @@ internal sealed class App : Application
         }
         return
         [
-            Item("ExploreMacについて", MacApp.ShowAbout),
+            Item("FolDirについて", MacApp.ShowAbout),
             new NativeMenuItemSeparator(),
-            Item("ExploreMacを隠す", MacApp.Hide, "Cmd+H"),
+            Item("FolDirを隠す", MacApp.Hide, "Cmd+H"),
             Item("ほかを隠す", MacApp.HideOthers, "Cmd+Alt+H"),
             Item("すべてを表示", MacApp.ShowAll),
             new NativeMenuItemSeparator(),
-            Item("ExploreMacを終了", () => (ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.TryShutdown(), "Cmd+Q"),
+            Item("FolDirを終了", () => (ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.TryShutdown(), "Cmd+Q"),
         ];
     }
 }

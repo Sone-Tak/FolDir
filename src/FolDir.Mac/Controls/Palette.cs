@@ -3,7 +3,7 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.Styling;
 
-namespace ExploreMac.App.Controls;
+namespace FolDir.Mac.Controls;
 
 /// <summary>配色の唯一の定義。スタイルからは同名のリソースとして、独自描画からは直接参照する。</summary>
 internal sealed class Palette

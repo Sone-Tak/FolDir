@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 /// <summary>Finder のサイドバーに出るドライブ。</summary>
 public static unsafe class Volumes

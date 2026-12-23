@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 /// <summary>独自のタイトルバーに合わせたウインドウボタンの配置。メインスレッドから呼ぶ。</summary>
 public static unsafe class WindowStyle
@@ -148,7 +148,7 @@ public static unsafe class WindowStyle
 
     private static nint CreateObserver()
     {
-        var cls = ObjC.objc_allocateClassPair(ObjC.Class("NSObject"), "ExploreMacWindowObserver", 0);
+        var cls = ObjC.objc_allocateClassPair(ObjC.Class("NSObject"), "FolDirWindowObserver", 0);
         AddMethod(cls, WindowChanged, &OnWindowChanged);
         AddMethod(cls, ViewChanged, &OnViewChanged);
         AddMethod(cls, EnteringFullScreen, &OnEnteringFullScreen);

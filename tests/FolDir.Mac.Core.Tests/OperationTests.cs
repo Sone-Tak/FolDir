@@ -1,4 +1,4 @@
-namespace ExploreMac.Core.Tests;
+namespace FolDir.Mac.Core.Tests;
 
 public sealed class OperationTests : IDisposable
 {
@@ -15,7 +15,7 @@ public sealed class OperationTests : IDisposable
         (operation ?? new FileOperation()).Transfer([source], directory, mode, _ => choice);
 
     private static void AssertNoStaging(string directory) =>
-        Assert.DoesNotContain(DirectoryReader.Read(directory), i => i.Name.StartsWith(".exploremac"));
+        Assert.DoesNotContain(DirectoryReader.Read(directory), i => i.Name.StartsWith(".foldir"));
 
     [Fact]
     public void PermanentDeleteKeepsLinkTargetsAndProtectedPlaces()
@@ -72,7 +72,7 @@ public sealed class OperationTests : IDisposable
         FakeServicesFixture.Services.AfterTrash = _ =>
         {
             if (mode == TransferMode.Move) File.Move(a, _box.At("elsewhere"));
-            else foreach (var s in Directory.GetFiles(d, ".exploremac-*")) File.Delete(s);
+            else foreach (var s in Directory.GetFiles(d, ".foldir-*")) File.Delete(s);
         };
         var result = Run(a, d, mode, ConflictChoice.Replace);
         Assert.Single(result.Failures);

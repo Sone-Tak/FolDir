@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 /// <summary>項目の表示名と種類。どのスレッドからでも呼べる。</summary>
 public static class SystemInfo

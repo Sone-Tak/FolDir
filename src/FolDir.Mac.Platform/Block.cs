@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 /// <summary>
 /// Objective-C のブロック。スタックに置いて渡し、受け取った側の Block_copy に複製させる。

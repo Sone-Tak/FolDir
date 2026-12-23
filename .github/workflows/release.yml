@@ -30,7 +30,7 @@ jobs:
       - name: 起動の確認
         shell: pwsh
         run: |
-          $p = Start-Process publish/FolDir/FolDir.Win.exe -PassThru
+          $p = Start-Process publish/FolDir/FolDir.exe -PassThru
           Start-Sleep 20
           $p.Refresh()
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -73,19 +73,19 @@ jobs:
         run: scripts/mac/build-app.sh
       - name: 起動の確認
         run: |
-          codesign --verify --deep --strict dist/ExploreMac.app
-          lipo -archs dist/ExploreMac.app/Contents/MacOS/ExploreMac
-          open dist/ExploreMac.app
+          codesign --verify --deep --strict dist/FolDir.app
+          lipo -archs dist/FolDir.app/Contents/MacOS/FolDir
+          open dist/FolDir.app
           sleep 15
           screencapture -x screen-mac.png || true
-          pgrep -x ExploreMac
-          pkill -x ExploreMac
+          pgrep -x FolDir
+          pkill -x FolDir
       - name: ZIP にまとめる
-        run: ditto -c -k --keepParent dist/ExploreMac.app ExploreMac-mac-${{ matrix.arch }}.zip
+        run: ditto -c -k --keepParent dist/FolDir.app FolDir-mac-${{ matrix.arch }}.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: ExploreMac-mac-${{ matrix.arch }}
-          path: ExploreMac-mac-${{ matrix.arch }}.zip
+          name: FolDir-mac-${{ matrix.arch }}
+          path: FolDir-mac-${{ matrix.arch }}.zip
           compression-level: 0
       - uses: actions/upload-artifact@v4
         if: always()
@@ -100,12 +100,18 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: assets
           merge-multiple: true
+      # GitHub の画面からリリースを作ったときは、すでにあるリリースにファイルを添付する。
       - name: リリースに公開
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes assets/*.zip
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" assets/*.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --notes-file docs/release-notes.md assets/*.zip
+          fi

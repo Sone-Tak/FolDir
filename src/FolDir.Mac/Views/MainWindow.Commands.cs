@@ -4,13 +4,13 @@ using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using ExploreMac.App.Controls;
-using ExploreMac.App.Models;
-using ExploreMac.App.Services;
-using ExploreMac.Core;
-using ExploreMac.Platform;
+using FolDir.Mac.Controls;
+using FolDir.Mac.Models;
+using FolDir.Mac.Services;
+using FolDir.Mac.Core;
+using FolDir.Mac.Platform;
 
-namespace ExploreMac.App.Views;
+namespace FolDir.Mac.Views;
 
 internal sealed partial class MainWindow
 {

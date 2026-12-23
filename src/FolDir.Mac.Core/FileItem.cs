@@ -1,4 +1,4 @@
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 /// <summary>フォルダ内の 1 項目。数十万件を保持するので小さく保つ。</summary>
 public sealed class FileItem

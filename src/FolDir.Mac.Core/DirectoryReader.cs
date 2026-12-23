@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 /// <summary>getattrlistbulk(2) で読む。1 回の呼び出しで多数の名前と属性が返る。</summary>
 public static unsafe class DirectoryReader

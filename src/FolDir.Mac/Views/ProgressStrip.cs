@@ -2,11 +2,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Threading;
-using ExploreMac.App.Controls;
-using ExploreMac.App.Services;
-using ExploreMac.Core;
+using FolDir.Mac.Controls;
+using FolDir.Mac.Services;
+using FolDir.Mac.Core;
 
-namespace ExploreMac.App.Views;
+namespace FolDir.Mac.Views;
 
 /// <summary>時間のかかるコピーや移動の進み具合。すぐ終わる操作では現れない。</summary>
 internal sealed class ProgressStrip : Border

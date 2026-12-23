@@ -1,4 +1,4 @@
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 /// <summary>アプリメニューの標準の操作。メインスレッドから呼ぶ。</summary>
 public static class MacApp

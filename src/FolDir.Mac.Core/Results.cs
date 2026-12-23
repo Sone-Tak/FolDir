@@ -1,4 +1,4 @@
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 public enum ConflictChoice { Replace, KeepBoth, Skip, Cancel }
 

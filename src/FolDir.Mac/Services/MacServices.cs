@@ -1,7 +1,7 @@
-using ExploreMac.Core;
-using ExploreMac.Platform;
+using FolDir.Mac.Core;
+using FolDir.Mac.Platform;
 
-namespace ExploreMac.App.Services;
+namespace FolDir.Mac.Services;
 
 /// <summary>Core が必要とする macOS の機能を Platform につなぐ。</summary>
 internal sealed class MacServices : ISystemServices

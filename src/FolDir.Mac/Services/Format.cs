@@ -1,7 +1,7 @@
 using System.Globalization;
-using ExploreMac.Core;
+using FolDir.Mac.Core;
 
-namespace ExploreMac.App.Services;
+namespace FolDir.Mac.Services;
 
 internal static class Format
 {

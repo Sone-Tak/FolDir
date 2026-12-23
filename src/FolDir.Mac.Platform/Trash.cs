@@ -1,4 +1,4 @@
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 /// <summary>ゴミ箱。どのスレッドからでも呼べる。</summary>
 public static unsafe class Trash

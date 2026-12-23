@@ -1,6 +1,6 @@
-using ExploreMac.Core;
+using FolDir.Mac.Core;
 
-namespace ExploreMac.App.Services;
+namespace FolDir.Mac.Services;
 
 /// <summary>フォルダの中のフォルダ。サイドバーのツリー、パンくずの矢印、パスの候補で使う。</summary>
 internal static class Subfolders

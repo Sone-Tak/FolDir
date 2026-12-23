@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 /// <summary>zip の作成と展開。macOS に入っている ditto と zip を使う。</summary>
 public static class Archives
@@ -10,7 +10,7 @@ public static class Archives
     {
         var directory = PathUtil.Parent(sources[0]);
         var name = (sources.Count == 1 ? PathUtil.Name(sources[0]) : "アーカイブ") + ".zip";
-        var staging = PathUtil.Join(directory, $".exploremac-{Guid.NewGuid():N}.zip");
+        var staging = PathUtil.Join(directory, $".foldir-{Guid.NewGuid():N}.zip");
         try
         {
             // ファイル 1 つに --keepParent を付けると、入っているフォルダの名前まで含まれてしまう。
@@ -29,7 +29,7 @@ public static class Archives
     {
         var directory = PathUtil.Parent(archive);
         var name = PathUtil.Name(archive);
-        var staging = PathUtil.Join(directory, $".exploremac-{Guid.NewGuid():N}");
+        var staging = PathUtil.Join(directory, $".foldir-{Guid.NewGuid():N}");
         try
         {
             Run("/usr/bin/ditto", ["-x", "-k", archive, staging], directory, name, cancel);

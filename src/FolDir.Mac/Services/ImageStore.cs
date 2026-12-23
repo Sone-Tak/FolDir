@@ -2,11 +2,11 @@ using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
-using ExploreMac.App.Controls;
-using ExploreMac.Core;
-using ExploreMac.Platform;
+using FolDir.Mac.Controls;
+using FolDir.Mac.Core;
+using FolDir.Mac.Platform;
 
-namespace ExploreMac.App.Services;
+namespace FolDir.Mac.Services;
 
 /// <summary>アイコンとサムネイル。UI スレッドでは手元にある画像だけを返し、足りないものは裏で作って通知する。</summary>
 internal static class ImageStore

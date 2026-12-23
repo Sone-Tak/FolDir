@@ -1,4 +1,4 @@
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 /// <summary>
 /// この Mac の時間帯での日時。.NET の TimeZoneInfo は、日本語環境では最初の 1 回に 0.1 秒以上かかり

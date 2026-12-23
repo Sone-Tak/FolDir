@@ -4,16 +4,16 @@ using Avalonia.VisualTree;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using ExploreMac.App.Controls;
+using FolDir.Mac.Controls;
 
-namespace ExploreMac.App.Tests;
+namespace FolDir.Mac.Tests;
 
-/// <summary>見た目の確認用。EXPLOREMAC_SHOTS に保存先、EXPLOREMAC_SAMPLE に見本のフォルダを指定したときだけ動く。</summary>
+/// <summary>見た目の確認用。FOLDIR_SHOTS に保存先、FOLDIR_SAMPLE に見本のフォルダを指定したときだけ動く。</summary>
 [Collection("ui")] // 画面は 1 つのスレッドで動くため、並行させない
 public class Shots
 {
-    private static readonly string? Out = Environment.GetEnvironmentVariable("EXPLOREMAC_SHOTS");
-    private static readonly string? Sample = Environment.GetEnvironmentVariable("EXPLOREMAC_SAMPLE");
+    private static readonly string? Out = Environment.GetEnvironmentVariable("FOLDIR_SHOTS");
+    private static readonly string? Sample = Environment.GetEnvironmentVariable("FOLDIR_SAMPLE");
 
     [Fact]
     public Task Capture() => UiHost.Run(async ui =>
@@ -51,8 +51,8 @@ public class Shots
     public Task Menus() => UiHost.Run(async ui =>
     {
         Assert.SkipWhen(Out is null, "保存先の指定がない");
-        ui.File("explore-mac/.git/HEAD", "ref: refs/heads/claude/project-thread-1kf7o6");
-        ui.File("explore-mac/README.md");
+        ui.File("foldir/.git/HEAD", "ref: refs/heads/claude/project-thread-1kf7o6");
+        ui.File("foldir/README.md");
         ui.File("website/.git/HEAD", "ref: refs/heads/main");
         ui.File("メモ.txt");
         ui.File("写真.zip");
@@ -69,7 +69,7 @@ public class Shots
         ui.Window.ActiveTab.SetView(Services.ViewMode.Tiles);
         await ui.Shot(Out + "/git-tiles.png", true);
         ui.Window.ActiveTab.SetView(Services.ViewMode.Details);
-        ui.Window.OpenPath(Path.Combine(ui.Root, "explore-mac"));
+        ui.Window.OpenPath(Path.Combine(ui.Root, "foldir"));
         await ui.Until(() => ui.Names.Length == 1);
         await Menu(ui.At("README.md") + new Avalonia.Point(60, 90), "/menu-blank-dark.png", true);
     });
@@ -81,7 +81,7 @@ public class Shots
     [Fact]
     public void Icon()
     {
-        var file = Environment.GetEnvironmentVariable("EXPLOREMAC_ICON");
+        var file = Environment.GetEnvironmentVariable("FOLDIR_ICON");
         Assert.SkipWhen(file is null, "保存先の指定がない");
         using var surface = SKSurface.Create(new SKImageInfo(1024, 1024, SKColorType.Rgba8888, SKAlphaType.Premul));
         var c = surface.Canvas;

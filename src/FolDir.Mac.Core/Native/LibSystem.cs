@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 [StructLayout(LayoutKind.Sequential)]
 internal struct AttrList

@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 /// <summary>1 手で終わる操作と、操作に使う補助。</summary>
 public static class FileOps
@@ -149,7 +149,7 @@ public static class FileOps
     private static void MoveAcross(string source, string target, string name)
     {
         if (Exists(target)) throw new OperationException(name, LibSystem.Message(LibSystem.EEXIST));
-        var staging = PathUtil.Join(PathUtil.Parent(target), $".exploremac-{Guid.NewGuid():N}");
+        var staging = PathUtil.Join(PathUtil.Parent(target), $".foldir-{Guid.NewGuid():N}");
         try
         {
             new FileOperation().Copy(source, staging);

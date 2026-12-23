@@ -1,4 +1,4 @@
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 /// <summary>Finder と共有するクリップボード。メインスレッドから呼ぶ。</summary>
 public static class FileClipboard

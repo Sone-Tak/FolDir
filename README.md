@@ -2,7 +2,7 @@
 
 Windows のエクスプローラーをイメージした、軽快さと見た目を重視したファイルエクスプローラーです。
 
-このページは Windows 版の説明です。Mac 版（ExploreMac）は [docs/mac.md](docs/mac.md) にあります。
+このページは Windows 版の説明です。Mac 版は [docs/mac.md](docs/mac.md) にあります。
 
 ## 動かし方
 

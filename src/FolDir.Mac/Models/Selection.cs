@@ -1,4 +1,4 @@
-namespace ExploreMac.App.Models;
+namespace FolDir.Mac.Models;
 
 /// <summary>一覧の選択状態。番号は表示順。</summary>
 internal sealed class Selection

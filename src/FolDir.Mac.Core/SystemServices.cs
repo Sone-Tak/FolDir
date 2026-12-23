@@ -1,4 +1,4 @@
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 /// <summary>macOS の画面機能を必要とする処理。Core の外で実装し、スレッドセーフであること。</summary>
 public interface ISystemServices
