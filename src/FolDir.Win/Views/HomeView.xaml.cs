@@ -12,6 +12,7 @@ public sealed partial class HomeView : UserControl
     private readonly ObservableCollection<DrivePlace> _drives = [];
 
     public event Action<string, bool>? FolderInvoked;
+    public event Action<DragEventArgs, string>? Dropped;
 
     public HomeView()
     {
@@ -42,6 +43,9 @@ public sealed partial class HomeView : UserControl
     }
 
     private void OnCardClick(object sender, RoutedEventArgs e) => FolderInvoked?.Invoke((string)((Button)sender).Tag, false);
+
+    private void OnCardDragOver(object sender, DragEventArgs e) => FileDrop.Over(e, (string)((Button)sender).Tag);
+    private void OnCardDrop(object sender, DragEventArgs e) => Dropped?.Invoke(e, (string)((Button)sender).Tag);
 
     private void OnCardPointerPressed(object sender, PointerRoutedEventArgs e)
     {

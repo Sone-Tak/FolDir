@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace FolDir.Core;
 
-public enum SortColumn { Name, Modified, Type, Size }
+public enum SortColumn { Name, Modified, Type, Size, Created }
 
 public static class EntrySorter
 {
@@ -37,6 +37,7 @@ public static class EntrySorter
             int c = column switch
             {
                 SortColumn.Modified => a.Entry.ModifiedUtc.CompareTo(b.Entry.ModifiedUtc),
+                SortColumn.Created => a.Entry.CreatedUtc.CompareTo(b.Entry.CreatedUtc),
                 SortColumn.Size => a.Entry.Size.CompareTo(b.Entry.Size),
                 SortColumn.Type => string.Compare(a.Type, b.Type, StringComparison.CurrentCultureIgnoreCase),
                 _ => 0,

@@ -134,4 +134,92 @@ public sealed class CoreTests : IDisposable
         Assert.False(h.CanGoForward);
         Assert.Equal("b", h.GoBack());
     }
+
+    [Fact]
+    public void Finds_git_branch()
+    {
+        string repo = Path.Join(_dir, "repo"), sub = Path.Join(repo, "a", "b"), tree = Path.Join(_dir, "tree");
+        Directory.CreateDirectory(sub);
+        Directory.CreateDirectory(tree);
+        Assert.Null(Git.At(repo));
+        string git = Directory.CreateDirectory(Path.Join(repo, ".git")).FullName;
+        File.WriteAllText(Path.Join(git, "HEAD"), "ref: refs/heads/feature/x\n");
+        Assert.Equal(new GitBranch(repo, git, "feature/x", false), Git.Find(sub));
+        Assert.Null(Git.At(sub));
+        File.WriteAllText(Path.Join(git, "HEAD"), new string('a', 40));
+        Assert.Equal("aaaaaaa", Git.At(repo)!.Name);
+        File.WriteAllText(Path.Join(tree, ".git"), "gitdir: ../repo/.git");
+        Assert.True(Git.At(tree)!.IsDetached);
+    }
+
+    [Theory]
+    [InlineData("report", "Monthly_REPORT.xlsx", true)]
+    [InlineData("ポケット", "ﾎﾟｹｯﾄ.txt", true)]
+    [InlineData("ﾒﾓ", "めも.txt", true)]
+    [InlineData("ＡＢＣ", "abc.txt", true)]
+    [InlineData("か", "が.txt", false)]
+    [InlineData("*.txt", "メモ.TXT", true)]
+    [InlineData("メモ", "memo.txt", false)]
+    public void Matches_names(string query, string name, bool expected) => Assert.Equal(expected, new NameMatcher(query).Matches(name));
+
+    [Fact]
+    public void Zips_and_unzips()
+    {
+        string folder = Directory.CreateDirectory(Path.Join(_dir, "資料", "空")).Parent!.FullName, file = Path.Join(_dir, "メモ.txt");
+        File.WriteAllText(Path.Join(folder, "中身.txt"), "abc");
+        File.WriteAllText(file, "memo");
+
+        string zip = Archives.Compress([folder]);
+        Assert.Equal("資料.zip", Path.GetFileName(zip));
+        string copy = Archives.Extract(zip);
+        Assert.Equal("資料 (2)", Path.GetFileName(copy));
+        Assert.Equal("abc", File.ReadAllText(Path.Join(copy, "中身.txt")));
+        Assert.True(Directory.Exists(Path.Join(copy, "空")));
+
+        string both = Archives.Compress([folder, file]);
+        string all = Archives.Extract(both);
+        Assert.Equal("アーカイブ", Path.GetFileName(all));
+        Assert.Equal("memo", File.ReadAllText(Path.Join(all, "メモ.txt")));
+        Assert.Equal("メモ (2).txt", Path.GetFileName(Archives.Extract(Archives.Compress([file]))));
+        Assert.Empty(Directory.GetFileSystemEntries(_dir, ".foldir-*"));
+    }
+
+    [Fact]
+    public void Unzip_rejects_escaping_names_and_reads_shift_jis()
+    {
+        string evil = Path.Join(_dir, "evil.zip"), old = Path.Join(_dir, "old.zip");
+        using (var zip = System.IO.Compression.ZipFile.Open(evil, System.IO.Compression.ZipArchiveMode.Create)) zip.CreateEntry("../../out.txt");
+        Assert.Throws<InvalidDataException>(() => Archives.Extract(evil));
+
+        // 文字コードの印を付けない、古い Windows の ZIP を作る。
+        using (var zip = System.IO.Compression.ZipFile.Open(old, System.IO.Compression.ZipArchiveMode.Create)) zip.CreateEntry("AAAA.txt");
+        var bytes = File.ReadAllBytes(old);
+        byte[] name = TextDecoder.ShiftJis.GetBytes("資料");
+        for (int i; (i = bytes.AsSpan().IndexOf("AAAA"u8)) >= 0;) name.CopyTo(bytes, i);
+        File.WriteAllBytes(old, bytes);
+        Assert.Equal("資料.txt", Path.GetFileName(Archives.Extract(old)));
+
+        using var stop = new CancellationTokenSource();
+        stop.Cancel();
+        Assert.Throws<OperationCanceledException>(() => Archives.Compress([old], stop.Token));
+        Assert.Empty(Directory.GetFileSystemEntries(_dir, ".foldir-*"));
+    }
+
+    [Fact]
+    public void Decodes_text()
+    {
+        Assert.Equal("・日本語", TextDecoder.Decode("・日本語"u8));
+        Assert.Equal("・日本語", TextDecoder.Decode(TextDecoder.ShiftJis.GetBytes("・日本語")));
+        Assert.Equal("日本", TextDecoder.Decode("日本語"u8[..^1], truncated: true));
+        Assert.Null(TextDecoder.Decode([0x89, 0x50, 0x4E, 0x47, 0, 0]));
+    }
+
+    [Fact]
+    public void Measures_folder_size()
+    {
+        Directory.CreateDirectory(Path.Join(_dir, "m", "n"));
+        File.WriteAllText(Path.Join(_dir, "m", "a"), "123");
+        File.WriteAllText(Path.Join(_dir, "m", "n", "b"), "45");
+        Assert.Equal(5, DirectoryReader.Measure(Path.Join(_dir, "m")));
+    }
 }

@@ -24,6 +24,14 @@
         <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnSearchKey" />
         <KeyboardAccelerator Key="F3" Invoked="OnSearchKey" />
         <KeyboardAccelerator Key="N" Modifiers="Control,Shift" Invoked="OnNewFolderKey" />
+        <KeyboardAccelerator Key="N" Modifiers="Control" Invoked="OnNewWindowKey" />
+        <KeyboardAccelerator Key="Z" Modifiers="Control" Invoked="OnUndoKey" />
+        <KeyboardAccelerator Key="H" Modifiers="Control" Invoked="OnHiddenKey" />
+        <KeyboardAccelerator Key="P" Modifiers="Menu,Shift" Invoked="OnDetailsPaneKey" />
+        <KeyboardAccelerator Key="Number2" Modifiers="Control,Shift" Invoked="OnLargeIconsKey" />
+        <KeyboardAccelerator Key="Number3" Modifiers="Control,Shift" Invoked="OnMediumIconsKey" />
+        <KeyboardAccelerator Key="Number6" Modifiers="Control,Shift" Invoked="OnDetailsViewKey" />
+        <KeyboardAccelerator Key="F11" Invoked="OnFullScreenKey" />
     </Page.KeyboardAccelerators>
 
     <Grid>
@@ -77,11 +85,33 @@
                 </Button>
 
                 <Grid Grid.Column="4" Margin="8,0">
-                    <Border x:Name="Crumbs" Height="34" Padding="12,0" CornerRadius="4" BorderThickness="1"
+                    <Border x:Name="Crumbs" Height="34" Padding="12,0,2,0" CornerRadius="4" BorderThickness="1"
                             Background="{ThemeResource ControlFillColorDefaultBrush}"
                             BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                             Tapped="OnCrumbsTapped">
-                        <BreadcrumbBar x:Name="Breadcrumb" VerticalAlignment="Center" ItemClicked="OnBreadcrumbClicked" />
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <BreadcrumbBar x:Name="Breadcrumb" VerticalAlignment="Center" ItemClicked="OnBreadcrumbClicked" />
+                            <Button x:Name="BranchButton" Grid.Column="1" Height="28" Padding="8,0" Visibility="Collapsed" VerticalAlignment="Center" Style="{StaticResource SubtleButtonStyle}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xF003;" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                    <TextBlock x:Name="BranchText" FontSize="12" MaxWidth="200" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <MenuFlyout Placement="BottomEdgeAlignedRight" Opening="OnBranchMenuOpening">
+                                        <MenuFlyoutItem x:Name="CopyBranchItem" Click="OnCopyBranch">
+                                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8C8;" /></MenuFlyoutItem.Icon>
+                                        </MenuFlyoutItem>
+                                        <MenuFlyoutItem x:Name="RepositoryItem" Text="リポジトリの一番上へ移動" Click="OnGoToRepository">
+                                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74A;" /></MenuFlyoutItem.Icon>
+                                        </MenuFlyoutItem>
+                                    </MenuFlyout>
+                                </Button.Flyout>
+                            </Button>
+                        </Grid>
                     </Border>
                     <AutoSuggestBox
                         x:Name="AddressBox"
@@ -158,6 +188,7 @@
                                 <RadioMenuFlyoutItem x:Name="SortByModified" Text="更新日時" Tag="Modified" GroupName="Sort" Click="OnSort" />
                                 <RadioMenuFlyoutItem x:Name="SortByType" Text="種類" Tag="Type" GroupName="Sort" Click="OnSort" />
                                 <RadioMenuFlyoutItem x:Name="SortBySize" Text="サイズ" Tag="Size" GroupName="Sort" Click="OnSort" />
+                                <RadioMenuFlyoutItem x:Name="SortByCreated" Text="作成日時" Tag="Created" GroupName="Sort" Click="OnSort" />
                                 <MenuFlyoutSeparator />
                                 <RadioMenuFlyoutItem x:Name="SortAscending" Text="昇順" Tag="Ascending" GroupName="Order" Click="OnSort" />
                                 <RadioMenuFlyoutItem x:Name="SortDescending" Text="降順" Tag="Descending" GroupName="Order" Click="OnSort" />
@@ -172,17 +203,17 @@
                         </StackPanel>
                         <Button.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedLeft" Opening="OnViewMenuOpening">
-                                <RadioMenuFlyoutItem x:Name="ViewDetails" Text="詳細" Tag="Details" GroupName="View" Click="OnView" />
-                                <RadioMenuFlyoutItem x:Name="ViewMedium" Text="中アイコン" Tag="MediumIcons" GroupName="View" Click="OnView" />
-                                <RadioMenuFlyoutItem x:Name="ViewLarge" Text="大アイコン" Tag="LargeIcons" GroupName="View" Click="OnView" />
+                                <RadioMenuFlyoutItem x:Name="ViewDetails" Text="詳細" GroupName="View" Click="OnDetailsView" KeyboardAcceleratorTextOverride="Ctrl+Shift+6" />
+                                <RadioMenuFlyoutItem x:Name="ViewMedium" Text="中アイコン" GroupName="View" Click="OnMediumIcons" KeyboardAcceleratorTextOverride="Ctrl+Shift+3" />
+                                <RadioMenuFlyoutItem x:Name="ViewLarge" Text="大アイコン" GroupName="View" Click="OnLargeIcons" KeyboardAcceleratorTextOverride="Ctrl+Shift+2" />
                                 <MenuFlyoutSeparator />
                                 <ToggleMenuFlyoutItem x:Name="ShowExtensions" Text="ファイル名拡張子" Click="OnToggleExtensions" />
-                                <ToggleMenuFlyoutItem x:Name="ShowHidden" Text="隠しファイル" Click="OnToggleHidden" />
+                                <ToggleMenuFlyoutItem x:Name="ShowHidden" Text="隠しファイル" Click="OnToggleHidden" KeyboardAcceleratorTextOverride="Ctrl+H" />
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
                 </StackPanel>
-                <ToggleButton x:Name="DetailsToggle" Grid.Column="1" Height="32" Click="OnToggleDetails" AutomationProperties.Name="詳細ウィンドウ" ToolTipService.ToolTip="詳細ウィンドウ">
+                <ToggleButton x:Name="DetailsToggle" Grid.Column="1" Height="32" Click="OnToggleDetails" AutomationProperties.Name="詳細ウィンドウ" ToolTipService.ToolTip="詳細ウィンドウ (Alt + Shift + P)">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="&#xE90D;" FontSize="14" />
                         <TextBlock Text="詳細" />
@@ -209,7 +240,8 @@
                 AutomationProperties.Name="ナビゲーション"
                 Expanding="OnSidebarExpanding"
                 Collapsed="OnSidebarCollapsed"
-                ItemInvoked="OnSidebarInvoked">
+                ItemInvoked="OnSidebarInvoked"
+                ContextRequested="OnSidebarContextRequested">
                 <TreeView.ItemTemplate>
                     <DataTemplate x:DataType="vm:NavNode">
                         <TreeViewItem
@@ -217,9 +249,9 @@
                             HasUnrealizedChildren="{x:Bind HasUnrealizedChildren, Mode=OneWay}"
                             IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}"
                             AutomationProperties.Name="{x:Bind Name}">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
+                            <StackPanel Orientation="Horizontal" Spacing="10" MinHeight="24" Background="Transparent" Tag="{x:Bind}" AllowDrop="True" DragOver="OnSidebarDragOver" Drop="OnSidebarDrop">
                                 <Image Width="16" Height="16" Source="{x:Bind Icon, Mode=OneWay}" />
-                                <TextBlock Text="{x:Bind Name}" />
+                                <TextBlock Text="{x:Bind Name}" VerticalAlignment="Center" />
                             </StackPanel>
                         </TreeViewItem>
                     </DataTemplate>
@@ -232,12 +264,51 @@
             <Border x:Name="DetailsHost" Grid.Column="2" Width="300" Visibility="Collapsed" BorderThickness="1,0,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
                 <views:DetailsPane x:Name="Details" />
             </Border>
-            <InfoBar x:Name="ErrorBar" Grid.Column="1" Severity="Error" VerticalAlignment="Bottom" Margin="16" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Margin="16" Spacing="8">
+                <StackPanel x:Name="ProgressHost" Spacing="8" />
+                <InfoBar x:Name="ErrorBar" Severity="Error" />
+            </StackPanel>
         </Grid>
 
         <!-- ステータス -->
-        <Grid Grid.Row="3" Height="28" Padding="16,0" Background="{ThemeResource LayerOnMicaBaseAltFillColorDefaultBrush}">
+        <Grid Grid.Row="3" Height="28" Padding="16,0,8,0" Background="{ThemeResource LayerOnMicaBaseAltFillColorDefaultBrush}">
             <TextBlock x:Name="StatusText" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <StackPanel x:Name="ViewSwitch" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
+                <!-- 選択中の表示を、アクセント色で塗りつぶさずに控えめに示す。 -->
+                <StackPanel.Resources>
+                    <ResourceDictionary>
+                        <ResourceDictionary.ThemeDictionaries>
+                            <ResourceDictionary x:Key="Light">
+                                <StaticResource x:Key="ToggleButtonBackground" ResourceKey="SubtleFillColorTransparentBrush" />
+                                <StaticResource x:Key="ToggleButtonBackgroundChecked" ResourceKey="SubtleFillColorSecondaryBrush" />
+                                <StaticResource x:Key="ToggleButtonBackgroundCheckedPointerOver" ResourceKey="SubtleFillColorSecondaryBrush" />
+                                <StaticResource x:Key="ToggleButtonBackgroundCheckedPressed" ResourceKey="SubtleFillColorTertiaryBrush" />
+                                <StaticResource x:Key="ToggleButtonForegroundChecked" ResourceKey="AccentTextFillColorPrimaryBrush" />
+                                <StaticResource x:Key="ToggleButtonForegroundCheckedPointerOver" ResourceKey="AccentTextFillColorPrimaryBrush" />
+                                <StaticResource x:Key="ToggleButtonForegroundCheckedPressed" ResourceKey="AccentTextFillColorPrimaryBrush" />
+                            </ResourceDictionary>
+                            <ResourceDictionary x:Key="Default">
+                                <StaticResource x:Key="ToggleButtonBackground" ResourceKey="SubtleFillColorTransparentBrush" />
+                                <StaticResource x:Key="ToggleButtonBackgroundChecked" ResourceKey="SubtleFillColorSecondaryBrush" />
+                                <StaticResource x:Key="ToggleButtonBackgroundCheckedPointerOver" ResourceKey="SubtleFillColorSecondaryBrush" />
+                                <StaticResource x:Key="ToggleButtonBackgroundCheckedPressed" ResourceKey="SubtleFillColorTertiaryBrush" />
+                                <StaticResource x:Key="ToggleButtonForegroundChecked" ResourceKey="AccentTextFillColorPrimaryBrush" />
+                                <StaticResource x:Key="ToggleButtonForegroundCheckedPointerOver" ResourceKey="AccentTextFillColorPrimaryBrush" />
+                                <StaticResource x:Key="ToggleButtonForegroundCheckedPressed" ResourceKey="AccentTextFillColorPrimaryBrush" />
+                            </ResourceDictionary>
+                        </ResourceDictionary.ThemeDictionaries>
+                    </ResourceDictionary>
+                </StackPanel.Resources>
+                <Slider x:Name="IconSizeSlider" Width="120" Margin="0,0,10,0" VerticalAlignment="Center" StepFrequency="8" IsThumbToolTipEnabled="False" ValueChanged="OnIconSizeChanged" AutomationProperties.Name="アイコンの大きさ" ToolTipService.ToolTip="アイコンの大きさ" />
+                <ToggleButton x:Name="DetailsViewToggle" Click="OnDetailsView" Style="{StaticResource StatusToggleStyle}" ToolTipService.ToolTip="詳細 (Ctrl + Shift + 6)" AutomationProperties.Name="詳細">
+                    <FontIcon Glyph="&#xE8FD;" FontSize="12" />
+                </ToggleButton>
+                <ToggleButton x:Name="IconsViewToggle" Click="OnIconsView" Style="{StaticResource StatusToggleStyle}" ToolTipService.ToolTip="アイコン" AutomationProperties.Name="アイコン">
+                    <FontIcon Glyph="&#xE8A9;" FontSize="12" />
+                </ToggleButton>
+            </StackPanel>
         </Grid>
+
+        <views:PreviewPanel x:Name="Preview" Grid.Row="1" Grid.RowSpan="3" Visibility="Collapsed" OpenRequested="OnPreviewOpen" />
     </Grid>
 </Page>

@@ -12,6 +12,12 @@
             <MenuFlyoutItem x:Name="OpenTabItem" Text="新しいタブで開く" Click="OnOpenInNewTab">
                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A7;" /></MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
+            <MenuFlyoutItem x:Name="OpenWindowItem" Text="新しいウィンドウで開く" Click="OnOpenInNewWindow">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE78B;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="プレビュー" Click="OnPreview" KeyboardAcceleratorTextOverride="Space">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE890;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
             <MenuFlyoutItem x:Name="OpenLocationItem" Text="ファイルの場所を開く" Click="OnOpenLocation">
                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE838;" /></MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
@@ -22,8 +28,14 @@
             <MenuFlyoutItem Text="コピー" Click="OnCopy" KeyboardAcceleratorTextOverride="Ctrl+C">
                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8C8;" /></MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
+            <MenuFlyoutItem x:Name="DuplicateItem" Text="複製" Click="OnDuplicate">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xF413;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
             <MenuFlyoutItem Text="パスのコピー" Click="OnCopyPath" KeyboardAcceleratorTextOverride="Ctrl+Shift+C">
                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE71B;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="名前のコピー" Click="OnCopyName">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8AC;" /></MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
             <MenuFlyoutSeparator />
             <MenuFlyoutItem x:Name="RenameItem" Text="名前の変更" Click="OnRename" KeyboardAcceleratorTextOverride="F2">
@@ -31,6 +43,23 @@
             </MenuFlyoutItem>
             <MenuFlyoutItem Text="削除" Click="OnDelete" KeyboardAcceleratorTextOverride="Del">
                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE74D;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem x:Name="CompressItem" Text="ZIP に圧縮" Click="OnCompress">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xF012;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem x:Name="ExtractItem" Text="ここに展開" Click="OnExtract">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8B7;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem x:Name="VsCodeItem" Text="VS Code で開く" Click="OnVsCode">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE943;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="ターミナルで開く" Click="OnItemTerminal">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE756;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="エクスプローラーで表示" Click="OnReveal">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xEC50;" /></MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
             <MenuFlyoutSeparator />
             <MenuFlyoutItem x:Name="PinItem" Text="クイック アクセスにピン留めする" Click="OnPin">
@@ -45,20 +74,33 @@
         </MenuFlyout>
 
         <MenuFlyout x:Key="FolderMenu" Opening="OnFolderMenuOpening">
-            <MenuFlyoutItem Text="新しいフォルダー" Click="OnNewFolder" KeyboardAcceleratorTextOverride="Ctrl+Shift+N">
+            <MenuFlyoutItem x:Name="NewFolderItem" Text="新しいフォルダー" Click="OnNewFolder" KeyboardAcceleratorTextOverride="Ctrl+Shift+N">
                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8F4;" /></MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
-            <MenuFlyoutItem Text="新しいテキスト ファイル" Click="OnNewTextFile">
+            <MenuFlyoutItem x:Name="NewTextItem" Text="新しいテキスト ファイル" Click="OnNewTextFile">
                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A5;" /></MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
             <MenuFlyoutSeparator />
             <MenuFlyoutItem x:Name="PasteItem" Text="貼り付け" Click="OnPaste" KeyboardAcceleratorTextOverride="Ctrl+V">
                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE77F;" /></MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
+            <MenuFlyoutItem x:Name="UndoItem" Text="元に戻す" Click="OnUndo" KeyboardAcceleratorTextOverride="Ctrl+Z">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE7A7;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem Text="すべて選択" Click="OnSelectAll" KeyboardAcceleratorTextOverride="Ctrl+A">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8B3;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem Text="選択の切り替え" Click="OnInvertSelection">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE762;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
             <MenuFlyoutItem Text="最新の情報に更新" Click="OnRefresh" KeyboardAcceleratorTextOverride="F5">
                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE72C;" /></MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
             <MenuFlyoutSeparator />
+            <MenuFlyoutItem x:Name="FolderVsCodeItem" Text="VS Code で開く" Click="OnFolderVsCode">
+                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE943;" /></MenuFlyoutItem.Icon>
+            </MenuFlyoutItem>
             <MenuFlyoutItem Text="ターミナルで開く" Click="OnTerminal">
                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE756;" /></MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
@@ -171,6 +213,17 @@
                 </Style>
             </GridView.ItemContainerStyle>
         </GridView>
+
+        <!-- 行に書き足すブランチ名の色。テーマに合った色をここから取る。 -->
+        <TextBlock x:Name="BranchColor" Visibility="Collapsed" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+
+        <!-- 囲んで選択するときの枠。 -->
+        <Canvas Grid.Row="1" IsHitTestVisible="False">
+            <Grid x:Name="MarqueeBox" Visibility="Collapsed" CornerRadius="2">
+                <Rectangle Fill="{ThemeResource AccentFillColorDefaultBrush}" Opacity="0.2" />
+                <Border BorderThickness="1" CornerRadius="2" BorderBrush="{ThemeResource AccentFillColorDefaultBrush}" />
+            </Grid>
+        </Canvas>
 
         <!-- 名前の変更に使う入力欄。行ごとには持たず、1 つを対象の上に重ねる。 -->
         <Canvas Grid.Row="1">

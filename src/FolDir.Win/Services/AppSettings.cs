@@ -4,11 +4,13 @@ using FolDir.Core;
 
 namespace FolDir.Win.Services;
 
-public enum ViewMode { Details, MediumIcons, LargeIcons }
-
 public sealed class AppSettings
 {
-    public ViewMode View { get; set; } = ViewMode.Details;
+    public const double MinIconSize = 48, MediumIconSize = 64, LargeIconSize = 128, MaxIconSize = 224;
+
+    /// <summary>詳細の一覧ではなく、アイコンを並べて表示する。</summary>
+    public bool ShowIcons { get; set; }
+    public double IconSize { get; set; } = MediumIconSize;
     public bool ShowHidden { get; set; }
     public bool ShowExtensions { get; set; } = true;
     public bool ShowDetailsPane { get; set; }
@@ -37,6 +39,20 @@ public sealed class AppSettings
         {
             return new();
         }
+    }
+
+    /// <summary>ピン留めを切り替えて保存する。ほかのウィンドウでの変更を消さないよう、先に読み直す。</summary>
+    public void TogglePin(string path)
+    {
+        Pinned = Load().Pinned;
+        if (!Pinned.Remove(path)) Pinned.Add(path);
+        Save();
+    }
+
+    public void SaveOnClose()
+    {
+        Pinned = Load().Pinned;
+        Save();
     }
 
     public void Save()

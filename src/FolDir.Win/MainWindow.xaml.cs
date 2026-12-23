@@ -28,11 +28,14 @@ namespace FolDir.Win
                     settings.WindowWidth = AppWindow.Size.Width;
                     settings.WindowHeight = AppWindow.Size.Height;
                 }
-                settings.Save();
+                settings.SaveOnClose();
             };
 
             RootFrame.Navigate(typeof(MainPage));
         }
+
+        public void ToggleFullScreen() => AppWindow.SetPresenter(
+            AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen ? AppWindowPresenterKind.Default : AppWindowPresenterKind.FullScreen);
 
         /// <summary>つかんでウィンドウを動かせる部分と、OS の最小化ボタンなどに空ける幅を設定する。</summary>
         public void UseTitleBar(FrameworkElement dragRegion)

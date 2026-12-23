@@ -45,7 +45,13 @@ namespace FolDir.Win
             };
             DetailsToggle.IsChecked = _settings.ShowDetailsPane;
             DetailsHost.Visibility = _settings.ShowDetailsPane ? Visibility.Visible : Visibility.Collapsed;
+            IconSizeSlider.Minimum = AppSettings.MinIconSize;
+            IconSizeSlider.Maximum = AppSettings.MaxIconSize;
+            IconSizeSlider.Value = _settings.IconSize;
+            UpdateViewSwitch();
             Sidebar.ItemsSource = _navigation;
+            // TreeView は中クリックを処理済みにするので、処理済みのイベントも受け取る。
+            Sidebar.AddHandler(PointerPressedEvent, new PointerEventHandler(OnSidebarPointerPressed), handledEventsToo: true);
             Loaded += OnPageLoaded;
         }
 
@@ -65,6 +71,8 @@ namespace FolDir.Win
             {
                 if (args.WindowActivationState == WindowActivationState.Deactivated) return;
                 UpdateCommands();
+                _pane?.SyncClipboard();
+                _ = Current?.ReadBranchesAsync();
                 if (DriveNames() == _driveNames) return;
                 await BuildSidebarAsync();
                 _pane?.RefreshHome();
@@ -85,6 +93,10 @@ namespace FolDir.Win
             pane.OpenInNewTab += p => AddTab(p);
             pane.PinnedChanged += async () => await BuildSidebarAsync();
             pane.Failed += ShowError;
+            pane.PreviewRequested += TogglePreview;
+            pane.Escaping = ClosePreview;
+            pane.RunWithProgress = RunWithProgressAsync;
+            tab.BranchesChanged += () => { if (pane == _pane) { UpdateBranch(); _statusTimer.Start(); } };
             Tabs.TabItems.Add(item);
             Tabs.SelectedItem = item;
             _ = tab.NavigateAsync(path);
@@ -106,7 +118,11 @@ namespace FolDir.Win
                 ToolTipService.SetToolTip(item, pane.Tab.IsHome ? "ホーム" : pane.Tab.Path);
             }
             if (pane != _pane) return;
-            if (e.PropertyName == nameof(TabViewModel.Path)) ErrorBar.IsOpen = false;
+            if (e.PropertyName == nameof(TabViewModel.Path))
+            {
+                ErrorBar.IsOpen = false;
+                ClosePreview();
+            }
             if (e.PropertyName is nameof(TabViewModel.Path) or nameof(TabViewModel.CanGoBack)) UpdateAddress();
             if (e.PropertyName == nameof(TabViewModel.IsLoading)) _statusTimer.Start();
         }
@@ -117,6 +133,7 @@ namespace FolDir.Win
             if (next is null || next == _pane) return;
             // タブを切り替えても、スクロール位置と選択は各タブの画面がそのまま持つ。
             _pane = next;
+            ClosePreview();
             PaneHost.Children.Clear();
             PaneHost.Children.Add(next);
             UpdateAddress();
@@ -155,7 +172,36 @@ namespace FolDir.Win
             SearchBox.IsEnabled = !tab.IsHome;
             SearchBox.PlaceholderText = tab.IsHome ? "検索" : $"{tab.Title} の検索";
             SyncSidebar();
+            UpdateBranch();
             UpdateCommands();
+        }
+
+        private void UpdateBranch()
+        {
+            var branch = Current?.Branch;
+            BranchButton.Visibility = branch is null ? Visibility.Collapsed : Visibility.Visible;
+            if (branch is null) return;
+            BranchText.Text = branch.Name;
+            string kind = branch.IsDetached ? "コミット" : "ブランチ";
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(BranchButton, $"{kind} {branch.Name}");
+            ToolTipService.SetToolTip(BranchButton, $"{kind}: {branch.Name}");
+        }
+
+        private void OnBranchMenuOpening(object? sender, object e)
+        {
+            if (Current is not { Branch: { } branch } tab) return;
+            CopyBranchItem.Text = branch.IsDetached ? "コミットをコピー" : "ブランチ名をコピー";
+            RepositoryItem.IsEnabled = !string.Equals(branch.Root, tab.Path, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private void OnCopyBranch(object sender, RoutedEventArgs e)
+        {
+            if (Current?.Branch is { } branch) _pane?.CopyText([branch.Name]);
+        }
+
+        private void OnGoToRepository(object sender, RoutedEventArgs e)
+        {
+            if (Current is { Branch: { } branch } tab) _ = tab.NavigateAsync(branch.Root);
         }
 
         private void UpdateStatus()
@@ -163,6 +209,7 @@ namespace FolDir.Win
             if (_pane is not { } pane) return;
             var selection = pane.Selection;
             string text = "";
+            ViewSwitch.Visibility = pane.Tab.IsHome ? Visibility.Collapsed : Visibility.Visible;
             if (!pane.Tab.IsHome)
             {
                 text = $"{pane.Tab.Items.Count:N0} 個の項目";
@@ -171,7 +218,12 @@ namespace FolDir.Win
                 if (pane.Tab.IsSearch && pane.Tab.IsLoading) text = "検索中…  " + text;
             }
             StatusText.Text = text;
-            if (_settings.ShowDetailsPane) Details.Show(selection);
+            if (_settings.ShowDetailsPane) Details.Show(selection, pane.Tab);
+            if (Preview.IsOpen)
+            {
+                if (selection.Count > 0) Preview.Show(selection[0]);
+                else ClosePreview();
+            }
             UpdateCommands(selection.Count);
         }
 
@@ -192,6 +244,44 @@ namespace FolDir.Win
             ErrorBar.IsOpen = true;
         }
 
+        // ---- プレビュー ----
+
+        private void TogglePreview()
+        {
+            if (!ClosePreview() && _pane?.Selection is [var entry, ..]) Preview.Show(entry);
+        }
+
+        private bool ClosePreview()
+        {
+            if (!Preview.IsOpen) return false;
+            Preview.Close();
+            return true;
+        }
+
+        private void OnPreviewOpen()
+        {
+            if (_pane is { } pane) pane.Open(pane.Selection);
+        }
+
+        // ---- 時間のかかる処理 ----
+
+        private async Task RunWithProgressAsync(string message, Func<CancellationToken, Task> work)
+        {
+            using var stop = new CancellationTokenSource();
+            var cancel = new Button { Content = "中止" };
+            var bar = new InfoBar { Message = message, IsClosable = false, ActionButton = cancel, Content = new ProgressBar { IsIndeterminate = true, Margin = new Thickness(0, 0, 0, 12) } };
+            cancel.Click += (_, _) => { cancel.IsEnabled = false; stop.Cancel(); };
+            var running = work(stop.Token);
+            // すぐに終わる処理では、一瞬だけ出て消えるのを避ける。
+            if (await Task.WhenAny(running, Task.Delay(300)) != running)
+            {
+                ProgressHost.Children.Add(bar);
+                bar.IsOpen = true;
+            }
+            try { await running; }
+            finally { ProgressHost.Children.Remove(bar); }
+        }
+
         // ---- ナビゲーション ----
 
         private static string DriveNames() => string.Concat(DriveInfo.GetDrives().Select(d => d.Name));
@@ -202,9 +292,9 @@ namespace FolDir.Win
             var drives = await Task.Run(Places.Drives);
             _navigation.Clear();
             Add(new NavNode { Name = "ホーム", Path = TabViewModel.Home });
-            foreach (var (name, path, _) in Places.QuickAccess())
+            foreach (var (name, path, pinned) in Places.QuickAccess())
             {
-                Add(new NavNode { Name = name, Path = path });
+                Add(new NavNode { Name = name, Path = path, IsPinned = pinned });
             }
             foreach (var drive in drives)
             {
@@ -239,6 +329,61 @@ namespace FolDir.Win
             if (args.InvokedItem is NavNode node) _ = Current?.NavigateAsync(node.Path);
         }
 
+        private static NavNode? NodeAt(object source)
+        {
+            for (var node = source as DependencyObject; node is not null; node = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(node))
+            {
+                if (node is FrameworkElement { Tag: NavNode place }) return place;
+                if (node is TreeViewItem { Content: FrameworkElement { Tag: NavNode inner } }) return inner;
+            }
+            return null;
+        }
+
+        private void OnSidebarPointerPressed(object sender, PointerRoutedEventArgs e)
+        {
+            if (e.GetCurrentPoint(Sidebar).Properties.IsMiddleButtonPressed && NodeAt(e.OriginalSource) is { } node) AddTab(node.Path);
+        }
+
+        private void OnSidebarContextRequested(UIElement sender, ContextRequestedEventArgs e)
+        {
+            if (NodeAt(e.OriginalSource) is not { } node) return;
+            e.Handled = true;
+            var menu = new MenuFlyout();
+            Add("開く", "\uE8E5", () => _ = Current?.NavigateAsync(node.Path));
+            Add("新しいタブで開く", "\uE8A7", () => AddTab(node.Path));
+            if (node.Path != TabViewModel.Home)
+            {
+                Add("新しいウィンドウで開く", "\uE78B", () => FileOperations.OpenNewWindow(node.Path));
+                if (node.IsPinned) Add("クイック アクセスから外す", "\uE77A", Unpin);
+                menu.Items.Add(new MenuFlyoutSeparator());
+                Add("プロパティ", "\uE90F", () => FileOperations.ShowProperties(node.Path));
+            }
+            if (e.TryGetPosition(Sidebar, out var position)) menu.ShowAt(Sidebar, position);
+            else menu.ShowAt((FrameworkElement)e.OriginalSource);
+
+            void Add(string text, string glyph, Action run)
+            {
+                var item = new MenuFlyoutItem { Text = text, Icon = new FontIcon { Glyph = glyph } };
+                item.Click += (_, _) => run();
+                menu.Items.Add(item);
+            }
+
+            async void Unpin()
+            {
+                _settings.TogglePin(node.Path);
+                await BuildSidebarAsync();
+                _pane?.RefreshHome();
+            }
+        }
+
+        private void OnSidebarDragOver(object sender, DragEventArgs e) =>
+            FileDrop.Over(e, NodeAt(sender) is { Path: not TabViewModel.Home } node ? node.Path : null);
+
+        private async void OnSidebarDrop(object sender, DragEventArgs e)
+        {
+            if (NodeAt(sender) is { } node && _pane is { } pane) await pane.DropAsync(e, node.Path);
+        }
+
         private void OnBack(object sender, RoutedEventArgs e) => _ = Current?.GoBackAsync();
         private void OnForward(object sender, RoutedEventArgs e) => _ = Current?.GoForwardAsync();
         private void OnUp(object sender, RoutedEventArgs e) => _ = Current?.GoUpAsync();
@@ -263,7 +408,7 @@ namespace FolDir.Win
         {
             for (var node = e.OriginalSource as DependencyObject; node is not null; node = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(node))
             {
-                if (node is BreadcrumbBarItem) return;
+                if (node is BreadcrumbBarItem or Button) return;
             }
             BeginAddressEdit();
         }
@@ -400,6 +545,7 @@ namespace FolDir.Win
             SortByModified.IsChecked = _settings.SortColumn == SortColumn.Modified;
             SortByType.IsChecked = _settings.SortColumn == SortColumn.Type;
             SortBySize.IsChecked = _settings.SortColumn == SortColumn.Size;
+            SortByCreated.IsChecked = _settings.SortColumn == SortColumn.Created;
             SortAscending.IsChecked = !_settings.SortDescending;
             SortDescending.IsChecked = _settings.SortDescending;
         }
@@ -414,17 +560,39 @@ namespace FolDir.Win
 
         private void OnViewMenuOpening(object? sender, object e)
         {
-            ViewDetails.IsChecked = _settings.View == ViewMode.Details;
-            ViewMedium.IsChecked = _settings.View == ViewMode.MediumIcons;
-            ViewLarge.IsChecked = _settings.View == ViewMode.LargeIcons;
+            ViewDetails.IsChecked = !_settings.ShowIcons;
+            ViewMedium.IsChecked = _settings.ShowIcons && _settings.IconSize == AppSettings.MediumIconSize;
+            ViewLarge.IsChecked = _settings.ShowIcons && _settings.IconSize == AppSettings.LargeIconSize;
             ShowExtensions.IsChecked = _settings.ShowExtensions;
             ShowHidden.IsChecked = _settings.ShowHidden;
         }
 
-        private void OnView(object sender, RoutedEventArgs e)
+        private void OnDetailsView(object sender, RoutedEventArgs e) => SetView(icons: false);
+        private void OnIconsView(object sender, RoutedEventArgs e) => SetView(icons: true);
+        private void OnMediumIcons(object sender, RoutedEventArgs e) => SetView(icons: true, AppSettings.MediumIconSize);
+        private void OnLargeIcons(object sender, RoutedEventArgs e) => SetView(icons: true, AppSettings.LargeIconSize);
+
+        private void SetView(bool icons, double? size = null)
         {
-            _settings.View = Enum.Parse<ViewMode>((string)((FrameworkElement)sender).Tag);
-            foreach (var pane in Panes()) pane.ApplyView();
+            bool changed = _settings.ShowIcons != icons;
+            _settings.ShowIcons = icons;
+            if (size is { } value) IconSizeSlider.Value = value;
+            if (changed) foreach (var pane in Panes()) pane.ApplyView();
+            UpdateViewSwitch();
+        }
+
+        private void OnIconSizeChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+        {
+            if (_settings.IconSize == e.NewValue) return;
+            _settings.IconSize = e.NewValue;
+            foreach (var pane in Panes()) pane.ApplyIconSize();
+        }
+
+        private void UpdateViewSwitch()
+        {
+            DetailsViewToggle.IsChecked = !_settings.ShowIcons;
+            IconsViewToggle.IsChecked = _settings.ShowIcons;
+            IconSizeSlider.Visibility = _settings.ShowIcons ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void OnToggleExtensions(object sender, RoutedEventArgs e)
@@ -435,7 +603,12 @@ namespace FolDir.Win
 
         private void OnToggleHidden(object sender, RoutedEventArgs e)
         {
-            _settings.ShowHidden = ShowHidden.IsChecked;
+            SetShowHidden(ShowHidden.IsChecked);
+        }
+
+        private void SetShowHidden(bool show)
+        {
+            _settings.ShowHidden = show;
             foreach (var pane in Panes()) _ = pane.Tab.RefreshAsync();
         }
 
@@ -461,5 +634,19 @@ namespace FolDir.Win
         private void OnAddressKey(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs e) { e.Handled = true; BeginAddressEdit(); }
         private void OnSearchKey(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs e) { e.Handled = true; SearchBox.Focus(FocusState.Programmatic); }
         private void OnNewFolderKey(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs e) { e.Handled = true; _ = _pane?.CreateAsync(folder: true); }
+        private void OnNewWindowKey(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs e) { e.Handled = true; FileOperations.OpenNewWindow(Current is { IsHome: false } tab ? tab.Path : ""); }
+        private void OnUndoKey(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs e)
+        {
+            // 文字の入力中は、入力欄の「元に戻す」に任せる。
+            if (FocusManager.GetFocusedElement(XamlRoot) is TextBox) return;
+            e.Handled = true;
+            _ = _pane?.UndoAsync();
+        }
+        private void OnHiddenKey(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs e) { e.Handled = true; SetShowHidden(!_settings.ShowHidden); }
+        private void OnDetailsPaneKey(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs e) { e.Handled = true; DetailsToggle.IsChecked = DetailsToggle.IsChecked != true; OnToggleDetails(sender, new RoutedEventArgs()); }
+        private void OnLargeIconsKey(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs e) { e.Handled = true; SetView(icons: true, AppSettings.LargeIconSize); }
+        private void OnMediumIconsKey(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs e) { e.Handled = true; SetView(icons: true, AppSettings.MediumIconSize); }
+        private void OnDetailsViewKey(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs e) { e.Handled = true; SetView(icons: false); }
+        private void OnFullScreenKey(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs e) { e.Handled = true; ((MainWindow)App.Window).ToggleFullScreen(); }
     }
 }

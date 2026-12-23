@@ -18,6 +18,8 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     private readonly DispatcherQueueTimer _refreshTimer;
     private CancellationTokenSource _load = new();
     private FileSystemWatcher? _watcher;
+    private FileSystemWatcher? _headWatcher;
+    private int _branchReads;
     private bool _disposed;
 
     [ObservableProperty] public partial string Path { get; private set; } = "";
@@ -42,6 +44,13 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     /// <summary>自動更新で全件を入れ替える直前と直後。選択を保つために使う。</summary>
     public event Action? Resetting;
     public event Action? ResetDone;
+    /// <summary>この場所か、中にあるフォルダーの Git ブランチが変わった。</summary>
+    public event Action? BranchesChanged;
+
+    /// <summary>開いているフォルダーを含むリポジトリのブランチ。なければ null。</summary>
+    public GitBranch? Branch { get; private set; }
+    /// <summary>一覧の中で、それ自身がリポジトリであるフォルダーのブランチ名。パスで引く。</summary>
+    public Dictionary<string, string> Branches { get; private set; } = [];
 
     public TabViewModel()
     {
@@ -74,6 +83,13 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     {
         var ct = Restart();
         StopWatching();
+        if (path != Path)
+        {
+            // 別のリポジトリの名前を、読み終わるまで出したままにしない。同じリポジトリの中の移動では、そのまま使える。
+            _branchReads++;
+            Branches = [];
+            SetBranch(Branch is { } b && (path == b.Root || path.StartsWith(b.Root + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) ? b : null);
+        }
         Path = path;
         Query = "";
         Title = path == Home ? "ホーム" : PathText.DisplayName(path);
@@ -116,7 +132,9 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         Message = message.Length > 0 ? message : entries.Count == 0 ? "このフォルダーは空です。" : "";
         Debug.WriteLine($"Loaded {entries.Count} items in {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms: {path}");
         Loaded?.Invoke(select);
-        if (message.Length == 0) await WatchAsync(path, ct);
+        if (message.Length > 0) return;
+        _ = ReadBranchesAsync();
+        await WatchAsync(path, ct);
     }
 
     public async Task SearchAsync(string query)
@@ -255,8 +273,65 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         // 巨大なフォルダーが変わり続けても、読み直しばかりにならないようにする。
         _refreshTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(300, Stopwatch.GetElapsedTime(started).TotalMilliseconds * 5));
 
+        int folders = Items.Count(e => e.IsDirectory);
         if (!ListReconciler.TryApply(Items, latest, MaxIncrementalEdits, e => EntryUpdated?.Invoke(e))) ReplaceKeepingSelection(latest);
         Message = Items.Count == 0 ? "このフォルダーは空です。" : "";
+        if (Items.Count(e => e.IsDirectory) != folders) _ = ReadBranchesAsync();
+    }
+
+    // ---- Git ----
+
+    /// <summary>一覧の表示を待たせないよう、読み込みの後に別スレッドで調べる。</summary>
+    public async Task ReadBranchesAsync()
+    {
+        if (IsHome || IsSearch || _disposed) return;
+        int read = ++_branchReads;
+        string path = Path;
+        var folders = Items.Where(e => e.IsDirectory).Select(e => e.FullPath).ToList();
+        var (branch, inside) = await Task.Run(() =>
+        {
+            var found = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var folder in folders)
+            {
+                if (Volatile.Read(ref _branchReads) != read) break;
+                if (Git.At(folder) is { } inner) found[folder] = inner.Name;
+            }
+            return (Git.Find(path), found);
+        });
+        if (read != _branchReads || _disposed) return;
+        if (branch == Branch && inside.Count == Branches.Count && inside.All(p => Branches.GetValueOrDefault(p.Key) == p.Value)) return;
+        Branches = inside;
+        SetBranch(branch);
+    }
+
+    private void SetBranch(GitBranch? branch)
+    {
+        if (branch?.Directory != Branch?.Directory)
+        {
+            _headWatcher?.Dispose();
+            _headWatcher = branch is null ? null : WatchHead(branch.Directory);
+        }
+        Branch = branch;
+        BranchesChanged?.Invoke();
+    }
+
+    // ブランチを切り替えると、Git は HEAD を新しいファイルに置き換える。
+    private FileSystemWatcher? WatchHead(string directory)
+    {
+        try
+        {
+            var watcher = new FileSystemWatcher(directory, "HEAD");
+            void Notify() => App.DispatcherQueue.TryEnqueue(() => _ = ReadBranchesAsync());
+            watcher.Changed += (_, _) => Notify();
+            watcher.Created += (_, _) => Notify();
+            watcher.Renamed += (_, _) => Notify();
+            watcher.EnableRaisingEvents = true;
+            return watcher;
+        }
+        catch (Exception ex) when (ex is IOException or ArgumentException)
+        {
+            return null; // 監視できなくても、ウィンドウに戻ったときに読み直す。
+        }
     }
 
     private static string Describe(Exception ex) => ex switch
@@ -271,5 +346,6 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         _disposed = true;
         _load.Cancel();
         StopWatching();
+        _headWatcher?.Dispose();
     }
 }

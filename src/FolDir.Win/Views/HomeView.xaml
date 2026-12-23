@@ -12,7 +12,7 @@
                     <UniformGridLayout MinItemWidth="210" MinItemHeight="64" MinColumnSpacing="10" MinRowSpacing="10" ItemsStretch="Fill" />
                 </ItemsRepeater.Layout>
                 <DataTemplate x:DataType="vm:Place">
-                    <Button Style="{StaticResource CardButtonStyle}" Tag="{x:Bind Path}" Click="OnCardClick"
+                    <Button Style="{StaticResource CardButtonStyle}" Tag="{x:Bind Path}" Click="OnCardClick" AllowDrop="True" DragOver="OnCardDragOver" Drop="OnCardDrop"
                             AutomationProperties.Name="{x:Bind Name}" ToolTipService.ToolTip="{x:Bind Path}">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
@@ -32,7 +32,7 @@
                     <UniformGridLayout MinItemWidth="280" MinItemHeight="92" MinColumnSpacing="10" MinRowSpacing="10" ItemsStretch="Fill" />
                 </ItemsRepeater.Layout>
                 <DataTemplate x:DataType="vm:DrivePlace">
-                    <Button Style="{StaticResource CardButtonStyle}" Tag="{x:Bind Path}" Click="OnCardClick"
+                    <Button Style="{StaticResource CardButtonStyle}" Tag="{x:Bind Path}" Click="OnCardClick" AllowDrop="True" DragOver="OnCardDragOver" Drop="OnCardDrop"
                             AutomationProperties.Name="{x:Bind Name}">
                         <Grid ColumnSpacing="14">
                             <Grid.ColumnDefinitions>

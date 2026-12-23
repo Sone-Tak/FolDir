@@ -84,6 +84,7 @@ public static class DirectoryReader
     private static async Task SearchFoldersAsync(
         string root, string query, bool includeHidden, ChannelWriter<FileEntry> found, CancellationToken ct)
     {
+        var matcher = new NameMatcher(query);
         var folders = Channel.CreateUnbounded<string>();
         folders.Writer.TryWrite(root);
         int pending = 1; // 見つかったが、まだ調べ終えていないフォルダーの数。
@@ -94,7 +95,7 @@ public static class DirectoryReader
             {
                 try
                 {
-                    foreach (var entry in EnumerateMatches(folder, query, includeHidden, AddFolder, ct)) found.TryWrite(entry);
+                    foreach (var entry in EnumerateMatches(folder, matcher, includeHidden, AddFolder, ct)) found.TryWrite(entry);
                 }
                 catch (Exception ex) when (folder != root && ex is (IOException or UnauthorizedAccessException))
                 {
@@ -116,9 +117,8 @@ public static class DirectoryReader
     }
 
     private static FileSystemEnumerable<FileEntry> EnumerateMatches(
-        string directory, string query, bool includeHidden, Action<string> addFolder, CancellationToken ct)
+        string directory, NameMatcher matcher, bool includeHidden, Action<string> addFolder, CancellationToken ct)
     {
-        bool wildcard = query.AsSpan().ContainsAny('*', '?');
         return new FileSystemEnumerable<FileEntry>(
             directory,
             (ref FileSystemEntry e) => Create(ref e, directory),
@@ -127,17 +127,42 @@ public static class DirectoryReader
             ShouldIncludePredicate = (ref FileSystemEntry e) =>
             {
                 ct.ThrowIfCancellationRequested();
-                // ジャンクションをたどると循環することがある。
-                if (e.IsDirectory && ((e.Attributes & FileAttributes.ReparsePoint) == 0 || IsCloudFolder(e.Attributes)))
+                if (e.IsDirectory && !IsLink(e.Attributes))
                 {
                     addFolder(Path.Join(directory, e.FileName));
                 }
-                return wildcard
-                    ? FileSystemName.MatchesSimpleExpression(query, e.FileName, ignoreCase: true)
-                    : e.FileName.Contains(query, StringComparison.OrdinalIgnoreCase);
+                return matcher.Matches(e.FileName);
             },
         };
     }
+
+    /// <summary>中に入っているファイルの合計サイズ。読めないフォルダーは数えない。</summary>
+    public static long Measure(string directory, CancellationToken ct = default)
+    {
+        long total = 0;
+        try
+        {
+            var sizes = new FileSystemEnumerable<long>(
+                directory,
+                (ref FileSystemEntry e) => e.IsDirectory ? 0 : e.Length,
+                new EnumerationOptions { AttributesToSkip = 0, RecurseSubdirectories = true, BufferSize = 65536 })
+            {
+                ShouldRecursePredicate = (ref FileSystemEntry e) => !IsLink(e.Attributes),
+            };
+            foreach (long size in sizes)
+            {
+                ct.ThrowIfCancellationRequested();
+                total += size;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+        return total;
+    }
+
+    // ジャンクションをたどると循環することがある。
+    private static bool IsLink(FileAttributes a) => (a & FileAttributes.ReparsePoint) != 0 && !IsCloudFolder(a);
 
     // OneDrive のフォルダーも ReparsePoint なので、リンクとは区別して検索対象に残す。
     private static bool IsCloudFolder(FileAttributes a) => ((int)a & 0x00580000) != 0;

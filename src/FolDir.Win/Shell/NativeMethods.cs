@@ -107,6 +107,9 @@ internal static unsafe partial class NativeMethods
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool IsClipboardFormatAvailable(uint format);
 
+    [LibraryImport("user32.dll")]
+    public static partial uint GetClipboardSequenceNumber();
+
     [LibraryImport("user32.dll", EntryPoint = "RegisterClipboardFormatW", StringMarshalling = StringMarshalling.Utf16)]
     public static partial uint RegisterClipboardFormat(string name);
 
@@ -172,6 +175,21 @@ internal static unsafe partial class NativeMethods
         }
     }
 
+    /// <summary>ネイティブ側へ渡すポインター。渡した側が Marshal.Release で解放する。</summary>
+    public static nint ToPointer(IFileOperationProgressSink sink)
+    {
+        nint unknown = Wrappers.GetOrCreateComInterfaceForObject(sink, CreateComInterfaceFlags.None);
+        try
+        {
+            Marshal.ThrowExceptionForHR(Marshal.QueryInterface(unknown, typeof(IFileOperationProgressSink).GUID, out nint pointer));
+            return pointer;
+        }
+        finally
+        {
+            Marshal.Release(unknown);
+        }
+    }
+
     public static void Release(object? com) => (com as ComObject)?.FinalRelease();
 
     private static readonly StrategyBasedComWrappers Wrappers = new();
@@ -181,6 +199,35 @@ internal static unsafe partial class NativeMethods
 internal partial interface IShellItemImageFactory
 {
     [PreserveSig] int GetImage(NativeMethods.SIZE size, int flags, out nint bitmap);
+}
+
+[GeneratedComInterface, Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe")]
+internal partial interface IShellItem
+{
+    void BindToHandler(nint bindContext, in Guid handler, in Guid iid, out nint result);
+    void GetParent(out nint parent);
+    [PreserveSig] int GetDisplayName(uint kind, out nint name);
+}
+
+[GeneratedComInterface, Guid("04b0f1a7-9490-44bc-96e1-4296a31252e2")]
+internal partial interface IFileOperationProgressSink
+{
+    void StartOperations();
+    void FinishOperations(int result);
+    void PreRenameItem(uint flags, nint item, nint newName);
+    void PostRenameItem(uint flags, nint item, nint newName, int result, nint created);
+    void PreMoveItem(uint flags, nint item, nint destination, nint newName);
+    void PostMoveItem(uint flags, nint item, nint destination, nint newName, int result, nint created);
+    void PreCopyItem(uint flags, nint item, nint destination, nint newName);
+    void PostCopyItem(uint flags, nint item, nint destination, nint newName, int result, nint created);
+    void PreDeleteItem(uint flags, nint item);
+    void PostDeleteItem(uint flags, nint item, int result, nint created);
+    void PreNewItem(uint flags, nint destination, nint newName);
+    void PostNewItem(uint flags, nint destination, nint newName, nint templateName, uint attributes, int result, nint created);
+    void UpdateProgress(uint total, uint done);
+    void ResetTimer();
+    void PauseTimer();
+    void ResumeTimer();
 }
 
 // 使わないメソッドも、vtable の並びを合わせるために宣言が必要。
@@ -198,7 +245,7 @@ internal partial interface IFileOperation
     void ApplyPropertiesToItems(nint items);
     void RenameItem(nint item, [MarshalAs(UnmanagedType.LPWStr)] string newName, nint sink);
     void RenameItems(nint items, nint newName);
-    void MoveItem(nint item, nint destination, nint newName, nint sink);
+    void MoveItem(nint item, nint destination, [MarshalAs(UnmanagedType.LPWStr)] string? newName, nint sink);
     void MoveItems(nint items, nint destination);
     void CopyItem(nint item, nint destination, nint copyName, nint sink);
     void CopyItems(nint items, nint destination);

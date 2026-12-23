@@ -22,6 +22,8 @@ internal sealed class IconService
     public static IconService Instance { get; } = new();
 
     private const int MaxCached = 1500;
+    // これより大きな画像は 1 枚で数 MB になるので、覚えておかない。
+    private const int MaxCachedPixels = 512;
 
     private static readonly HashSet<string> ThumbnailExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -53,11 +55,14 @@ internal sealed class IconService
         }
     }
 
+    /// <summary>絵柄ではなく、中身の縮小画像を見せられる種類かどうか。</summary>
+    public static bool HasThumbnail(FileEntry entry) => !entry.IsCloudOnly && ThumbnailExtensions.Contains(entry.Extension);
+
     /// <summary>キャッシュにあればその場で <paramref name="done"/> を呼び、null を返す。</summary>
     public IconRequest? Load(FileEntry entry, int pixels, bool thumbnail, Action<ImageSource> done)
     {
         string extension = entry.Extension;
-        thumbnail &= !entry.IsCloudOnly && ThumbnailExtensions.Contains(extension);
+        thumbnail &= HasThumbnail(entry);
         // desktop.ini で絵柄を変えたフォルダーには、ReadOnly か System 属性が付いている。
         bool perFile = thumbnail
             || (!entry.IsCloudOnly && UniqueIconExtensions.Contains(extension))
@@ -82,9 +87,12 @@ internal sealed class IconService
         var request = new IconRequest();
         var job = new Job(key, path, pixels, thumbnail, request, image =>
         {
-            if (cache.Count >= MaxCached) cache.Clear();
-            cache.TryAdd(key, image);
-            if (!request.IsCancelled) done(cache[key]);
+            if (pixels <= MaxCachedPixels)
+            {
+                if (cache.Count >= MaxCached) cache.Clear();
+                if (!cache.TryAdd(key, image)) image = cache[key];
+            }
+            if (!request.IsCancelled) done(image);
         });
         lock (_jobs)
         {
