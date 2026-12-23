@@ -31,7 +31,19 @@ namespace FolDir.Win
                 settings.SaveOnClose();
             };
 
+            ApplyTheme();
             RootFrame.Navigate(typeof(MainPage));
+        }
+
+        /// <summary>設定で選んだ配色にする。「Windows の設定に合わせる」では、Windows 側の変更にもそのまま追従する。</summary>
+        public void ApplyTheme()
+        {
+            (RootFrame.RequestedTheme, AppWindow.TitleBar.PreferredTheme) = AppSettings.Current.Theme switch
+            {
+                AppTheme.Light => (ElementTheme.Light, TitleBarTheme.Light),
+                AppTheme.Dark => (ElementTheme.Dark, TitleBarTheme.Dark),
+                _ => (ElementTheme.Default, TitleBarTheme.UseDefaultAppMode),
+            };
         }
 
         public void ToggleFullScreen() => AppWindow.SetPresenter(

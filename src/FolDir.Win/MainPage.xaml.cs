@@ -565,6 +565,15 @@ namespace FolDir.Win
             ViewLarge.IsChecked = _settings.ShowIcons && _settings.IconSize == AppSettings.LargeIconSize;
             ShowExtensions.IsChecked = _settings.ShowExtensions;
             ShowHidden.IsChecked = _settings.ShowHidden;
+            ThemeLight.IsChecked = _settings.Theme == AppTheme.Light;
+            ThemeDark.IsChecked = _settings.Theme == AppTheme.Dark;
+            ThemeSystem.IsChecked = _settings.Theme == AppTheme.System;
+        }
+
+        private void OnTheme(object sender, RoutedEventArgs e)
+        {
+            _settings.Theme = Enum.Parse<AppTheme>((string)((FrameworkElement)sender).Tag);
+            ((MainWindow)App.Window).ApplyTheme();
         }
 
         private void OnDetailsView(object sender, RoutedEventArgs e) => SetView(icons: false);

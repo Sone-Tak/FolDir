@@ -209,6 +209,13 @@
                                 <MenuFlyoutSeparator />
                                 <ToggleMenuFlyoutItem x:Name="ShowExtensions" Text="ファイル名拡張子" Click="OnToggleExtensions" />
                                 <ToggleMenuFlyoutItem x:Name="ShowHidden" Text="隠しファイル" Click="OnToggleHidden" KeyboardAcceleratorTextOverride="Ctrl+H" />
+                                <MenuFlyoutSeparator />
+                                <MenuFlyoutSubItem Text="テーマ">
+                                    <MenuFlyoutSubItem.Icon><FontIcon Glyph="&#xE793;" /></MenuFlyoutSubItem.Icon>
+                                    <RadioMenuFlyoutItem x:Name="ThemeLight" Text="ライト" Tag="Light" GroupName="Theme" Click="OnTheme" />
+                                    <RadioMenuFlyoutItem x:Name="ThemeDark" Text="ダーク" Tag="Dark" GroupName="Theme" Click="OnTheme" />
+                                    <RadioMenuFlyoutItem x:Name="ThemeSystem" Text="Windows の設定に合わせる" Tag="System" GroupName="Theme" Click="OnTheme" />
+                                </MenuFlyoutSubItem>
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>

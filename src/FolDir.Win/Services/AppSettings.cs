@@ -4,6 +4,8 @@ using FolDir.Core;
 
 namespace FolDir.Win.Services;
 
+public enum AppTheme { System, Light, Dark }
+
 public sealed class AppSettings
 {
     public const double MinIconSize = 48, MediumIconSize = 64, LargeIconSize = 128, MaxIconSize = 224;
@@ -11,6 +13,7 @@ public sealed class AppSettings
     /// <summary>詳細の一覧ではなく、アイコンを並べて表示する。</summary>
     public bool ShowIcons { get; set; }
     public double IconSize { get; set; } = MediumIconSize;
+    public AppTheme Theme { get; set; }
     public bool ShowHidden { get; set; }
     public bool ShowExtensions { get; set; } = true;
     public bool ShowDetailsPane { get; set; }
