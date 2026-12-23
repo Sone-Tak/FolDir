@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="FolDir.Win.Views.HomeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:FolDir.Win.ViewModels">
+    <ScrollViewer>
+        <StackPanel Padding="28,24" Spacing="12">
+            <TextBlock Text="クイック アクセス" Style="{StaticResource BodyStrongTextBlockStyle}" />
+            <ItemsRepeater x:Name="FolderList">
+                <ItemsRepeater.Layout>
+                    <UniformGridLayout MinItemWidth="210" MinItemHeight="64" MinColumnSpacing="10" MinRowSpacing="10" ItemsStretch="Fill" />
+                </ItemsRepeater.Layout>
+                <DataTemplate x:DataType="vm:Place">
+                    <Button Style="{StaticResource CardButtonStyle}" Tag="{x:Bind Path}" Click="OnCardClick" AllowDrop="True" DragOver="OnCardDragOver" Drop="OnCardDrop"
+                            AutomationProperties.Name="{x:Bind Name}" ToolTipService.ToolTip="{x:Bind Path}">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Image Width="32" Height="32" Source="{x:Bind Icon, Mode=OneWay}" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </Button>
+                </DataTemplate>
+            </ItemsRepeater>
+
+            <TextBlock Text="デバイスとドライブ" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,0" />
+            <ItemsRepeater x:Name="DriveList">
+                <ItemsRepeater.Layout>
+                    <UniformGridLayout MinItemWidth="280" MinItemHeight="92" MinColumnSpacing="10" MinRowSpacing="10" ItemsStretch="Fill" />
+                </ItemsRepeater.Layout>
+                <DataTemplate x:DataType="vm:DrivePlace">
+                    <Button Style="{StaticResource CardButtonStyle}" Tag="{x:Bind Path}" Click="OnCardClick" AllowDrop="True" DragOver="OnCardDragOver" Drop="OnCardDrop"
+                            AutomationProperties.Name="{x:Bind Name}">
+                        <Grid ColumnSpacing="14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Image Width="40" Height="40" Source="{x:Bind Icon, Mode=OneWay}" />
+                            <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                                <ProgressBar Value="{x:Bind UsedPercent}" Maximum="100" ShowError="{x:Bind IsNearlyFull}" />
+                                <TextBlock Text="{x:Bind FreeText}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                </DataTemplate>
+            </ItemsRepeater>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

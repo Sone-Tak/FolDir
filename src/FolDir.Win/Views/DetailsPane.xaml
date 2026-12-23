@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="FolDir.Win.Views.DetailsPane"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer>
+        <StackPanel Padding="20" Spacing="16">
+            <Border Height="200" CornerRadius="8" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                <Image x:Name="Preview" Margin="12" Stretch="Uniform" />
+            </Border>
+            <TextBlock x:Name="NameText" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="Labels" LineHeight="26" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock x:Name="Values" Grid.Column="1" LineHeight="26" TextTrimming="CharacterEllipsis" />
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
