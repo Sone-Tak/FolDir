@@ -258,11 +258,15 @@ public sealed partial class FilePane : UserControl
 
         var image = (Image)root.Children[0];
         if (!details) _imagePixels = TileImagePixels;
-        root.Tag = IconService.Instance.Load(entry, details ? (int)Math.Round(20 * PixelScale) : _imagePixels, !details, source =>
+        var request = IconService.Instance.Load(entry, details ? (int)Math.Round(20 * PixelScale) : _imagePixels, !details, source =>
         {
             image.Source = source;
             if (!details) FitImage(image);
         });
+        // 行を使い回したとき、読み終わるまで前の項目のアイコンを残さない。同じ項目の更新では、ちらつくので消さない。
+        if (request is not null && !ReferenceEquals(image.Tag, entry)) image.Source = null;
+        image.Tag = entry;
+        root.Tag = request;
     }
 
     private void AppendBranch(TextBlock label, string branch)

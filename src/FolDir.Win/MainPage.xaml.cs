@@ -353,7 +353,7 @@ namespace FolDir.Win
             Add("新しいタブで開く", "\uE8A7", () => AddTab(node.Path));
             if (node.Path != TabViewModel.Home)
             {
-                Add("新しいウィンドウで開く", "\uE78B", () => FileOperations.OpenNewWindow(node.Path));
+                Add("新しいウィンドウで開く", "\uE737", () => FileOperations.OpenNewWindow(node.Path));
                 if (node.IsPinned) Add("クイック アクセスから外す", "\uE77A", Unpin);
                 menu.Items.Add(new MenuFlyoutSeparator());
                 Add("プロパティ", "\uE90F", () => FileOperations.ShowProperties(node.Path));
