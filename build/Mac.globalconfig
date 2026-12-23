@@ -1,0 +1,5 @@
+is_global = true
+
+# 日本語環境では、文化に依存する照合を初めて使うときの準備に 0.1 秒以上かかり、起動が遅くなる。
+# パスや固定の語の比較では、必ず StringComparison.Ordinal を指定する。
+dotnet_diagnostic.CA1310.severity = error

@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
+    <!-- SHA-256 形式の Git リポジトリでは SourceLink がコミット ID を受け付けず、ビルドが失敗する。 -->
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <SatelliteResourceLanguages>ja</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <!-- Windows 版に影響しないよう、.editorconfig ではなくここから読み込む。 -->
+  <ItemGroup Condition="!$(MSBuildProjectName.EndsWith('.Tests'))">
+    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)Mac.globalconfig" />
+  </ItemGroup>
+</Project>
