@@ -1,8 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using ExploreMac.Core;
+using FolDir.Mac.Core;
 
-namespace ExploreMac.App.Services;
+namespace FolDir.Mac.Services;
 
 internal enum ViewMode { Details, Tiles }
 
@@ -39,12 +39,16 @@ internal static class Settings
     private static string? _file;
 
     private static string DefaultFile => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library/Application Support/FolDir/settings.json");
+    /// <summary>ExploreMac という名前だったころの設定。まだ新しい設定がないときだけ読む。</summary>
+    private static string OldFile => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library/Application Support/ExploreMac/settings.json");
 
     public static void Load(string? file = null)
     {
-        _file = file ?? Environment.GetEnvironmentVariable("EXPLOREMAC_SETTINGS") ?? DefaultFile;
-        try { Data = JsonSerializer.Deserialize(File.ReadAllText(_file), SettingsJson.Default.SettingsData) ?? new(); Data.Names ??= []; }
+        _file = file ?? Environment.GetEnvironmentVariable("FOLDIR_SETTINGS") ?? DefaultFile;
+        var source = _file == DefaultFile && !File.Exists(_file) && File.Exists(OldFile) ? OldFile : _file;
+        try { Data = JsonSerializer.Deserialize(File.ReadAllText(source), SettingsJson.Default.SettingsData) ?? new(); Data.Names ??= []; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { Data = new(); }
         if (Data.Pins is null)
         {

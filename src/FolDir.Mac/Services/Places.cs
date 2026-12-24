@@ -1,7 +1,7 @@
-using ExploreMac.App.Controls;
-using ExploreMac.Core;
+using FolDir.Mac.Controls;
+using FolDir.Mac.Core;
 
-namespace ExploreMac.App.Services;
+namespace FolDir.Mac.Services;
 
 /// <summary>場所の名前と印。ホーム画面は実在しないパス "home:" で表す。</summary>
 internal static class Places

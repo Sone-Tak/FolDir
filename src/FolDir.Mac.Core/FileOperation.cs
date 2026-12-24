@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 /// <summary>
 /// コピーと移動。ユーザーのデータの唯一の写しは削除しない：
@@ -118,7 +118,7 @@ public sealed unsafe class FileOperation
         }
 
         // 一時名で作るので、失敗しても本来の名前に作りかけが残らず、置き換え先も失われない。
-        var staging = PathUtil.Join(directory, $".exploremac-{Guid.NewGuid():N}");
+        var staging = PathUtil.Join(directory, $".foldir-{Guid.NewGuid():N}");
         var renameOnly = mode == TransferMode.Move && sameVolume;
         if (!renameOnly)
         {

@@ -2,12 +2,12 @@
   <Import Project="../../build/Mac.props" />
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <AssemblyName>ExploreMac</AssemblyName>
-    <RootNamespace>ExploreMac.App</RootNamespace>
+    <AssemblyName>FolDir</AssemblyName>
+    <RootNamespace>FolDir.Mac</RootNamespace>
     <PublishAot>true</PublishAot>
     <OptimizationPreference>Speed</OptimizationPreference>
     <InvariantGlobalization>false</InvariantGlobalization>
-    <CFBundleName>ExploreMac</CFBundleName>
+    <CFBundleName>FolDir</CFBundleName>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" />

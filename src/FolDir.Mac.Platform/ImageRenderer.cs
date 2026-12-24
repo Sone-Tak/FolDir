@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 /// <summary>画像を <see cref="IconPixels"/> に描く。どのスレッドからでも呼べる。</summary>
 internal static unsafe partial class ImageRenderer

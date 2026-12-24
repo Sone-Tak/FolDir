@@ -1,11 +1,11 @@
 using Xunit;
 
-namespace ExploreMac.Platform.Tests;
+namespace FolDir.Mac.Platform.Tests;
 
 /// <summary>利用者のクリップボードには触れず、専用の名前のペーストボードだけを使う。</summary>
 public sealed class FilePasteboardTests : IDisposable
 {
-    private readonly string _name = $"ExploreMac.Tests.{Guid.NewGuid():N}";
+    private readonly string _name = $"FolDir.Mac.Tests.{Guid.NewGuid():N}";
     private readonly FilePasteboard _pasteboard;
     private readonly TempFolder _temp = new();
 

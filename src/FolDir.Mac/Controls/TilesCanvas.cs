@@ -2,10 +2,10 @@ using Avalonia;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
-using ExploreMac.App.Services;
-using ExploreMac.Core;
+using FolDir.Mac.Services;
+using FolDir.Mac.Core;
 
-namespace ExploreMac.App.Controls;
+namespace FolDir.Mac.Controls;
 
 /// <summary>アイコン表示。画像や書類は中身を縮小して見せる。</summary>
 internal sealed class TilesCanvas : ItemsCanvas

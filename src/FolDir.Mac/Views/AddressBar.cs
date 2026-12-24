@@ -2,11 +2,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
-using ExploreMac.App.Controls;
-using ExploreMac.App.Services;
-using ExploreMac.Core;
+using FolDir.Mac.Controls;
+using FolDir.Mac.Services;
+using FolDir.Mac.Core;
 
-namespace ExploreMac.App.Views;
+namespace FolDir.Mac.Views;
 
 /// <summary>今いる場所をパンくずで示す。余白をクリックするとパスを入力できる。</summary>
 internal sealed class AddressBar : Border
@@ -33,7 +33,7 @@ internal sealed class AddressBar : Border
         {
             if (_shown is { } b)
                 Ui.Menu([
-                    Ui.Item(b.IsDetached ? "コミットをコピー" : "ブランチ名をコピー", () => ExploreMac.Platform.FileClipboard.SetText(b.Name), glyph: Glyphs.Copy),
+                    Ui.Item(b.IsDetached ? "コミットをコピー" : "ブランチ名をコピー", () => FolDir.Mac.Platform.FileClipboard.SetText(b.Name), glyph: Glyphs.Copy),
                     Ui.Item("リポジトリの一番上へ移動", () => NavigateRequested?.Invoke(b.Root), glyph: Glyphs.Up, enabled: b.Root != _location),
                 ], PlacementMode.BottomEdgeAlignedRight).ShowAt(_branch);
         };

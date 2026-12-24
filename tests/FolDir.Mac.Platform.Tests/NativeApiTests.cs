@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace ExploreMac.Platform.Tests;
+namespace FolDir.Mac.Platform.Tests;
 
 /// <summary>画面が開くため実行できない呼び出しについて、相手のメソッドがあることだけを確かめる。</summary>
 public class NativeApiTests

@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 /// <summary>クイックルックのパネル。メインスレッドから呼ぶ。</summary>
 public static unsafe class QuickLook
@@ -128,7 +128,7 @@ public static unsafe class QuickLook
 
     private static nint CreateSource()
     {
-        var cls = ObjC.objc_allocateClassPair(ObjC.Class("NSObject"), "ExploreMacPreviewSource", 0);
+        var cls = ObjC.objc_allocateClassPair(ObjC.Class("NSObject"), "FolDirPreviewSource", 0);
         AddMethod(cls, "numberOfPreviewItemsInPreviewPanel:",
             (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, nint>)&NumberOfItems, "q@:@");
         AddMethod(cls, "previewPanel:previewItemAtIndex:",

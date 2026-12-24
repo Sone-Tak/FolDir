@@ -1,7 +1,7 @@
 using Avalonia.Threading;
-using ExploreMac.Core;
+using FolDir.Mac.Core;
 
-namespace ExploreMac.App.Services;
+namespace FolDir.Mac.Services;
 
 /// <summary>ファイル操作を裏で実行し、取り消しのために記録する。取り消しの履歴は全ウィンドウで共有する。</summary>
 internal static class Operations

@@ -4,10 +4,10 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using ExploreMac.App.Services;
-using ExploreMac.Core;
+using FolDir.Mac.Services;
+using FolDir.Mac.Core;
 
-namespace ExploreMac.App.Tests;
+namespace FolDir.Mac.Tests;
 
 [Collection("ui")] // 画面は 1 つのスレッドで動くため、並行させない
 public class WindowTests

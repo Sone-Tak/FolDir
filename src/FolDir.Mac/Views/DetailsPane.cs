@@ -3,12 +3,12 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
-using ExploreMac.App.Controls;
-using ExploreMac.App.Models;
-using ExploreMac.App.Services;
-using ExploreMac.Core;
+using FolDir.Mac.Controls;
+using FolDir.Mac.Models;
+using FolDir.Mac.Services;
+using FolDir.Mac.Core;
 
-namespace ExploreMac.App.Views;
+namespace FolDir.Mac.Views;
 
 /// <summary>選んだ項目のプレビューと情報。</summary>
 internal sealed class DetailsPane : Border

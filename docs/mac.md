@@ -1,4 +1,4 @@
-# FolDir の Mac 版（ExploreMac）
+# FolDir の Mac 版
 
 Windows のエクスプローラーの操作感を持つ、macOS 用のファイルエクスプローラー。C# と Avalonia で作り、Native AOT でネイティブのアプリにビルドします。
 
@@ -16,7 +16,7 @@ Windows のエクスプローラーの操作感を持つ、macOS 用のファイ
 ビルドには Command Line Tools が必要です。Xcode は不要です。.NET SDK は、無ければ最初の実行時に `.dotnet/` へ入ります。
 
 ```sh
-scripts/mac/build-app.sh   # dist/ExploreMac.app を作る
+scripts/mac/build-app.sh   # dist/FolDir.app を作る
 scripts/mac/run.sh         # 開発用に起動する
 scripts/mac/test.sh        # すべてのテストを実行する
 ```
@@ -53,6 +53,6 @@ scripts/mac/test.sh        # すべてのテストを実行する
 
 ## 速さの計測
 
-`EXPLOREMAC_PROBE` に保存先のフォルダを指定して起動すると、起動時間とスクロールのコマ時間を測り、`probe.txt` に書き出して終了します。計測中は表示の設定が変わるため、`EXPLOREMAC_SETTINGS` で別の設定ファイルを指定してください。
+`FOLDIR_PROBE` に保存先のフォルダを指定して起動すると、起動時間とスクロールのコマ時間を測り、`probe.txt` に書き出して終了します。計測中は表示の設定が変わるため、`FOLDIR_SETTINGS` で別の設定ファイルを指定してください。
 
 設計は [mac-design.md](mac-design.md) にあります。

@@ -3,13 +3,13 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Platform;
-using ExploreMac.App.Controls;
-using ExploreMac.App.Models;
-using ExploreMac.App.Services;
-using ExploreMac.Core;
-using ExploreMac.Platform;
+using FolDir.Mac.Controls;
+using FolDir.Mac.Models;
+using FolDir.Mac.Services;
+using FolDir.Mac.Core;
+using FolDir.Mac.Platform;
 
-namespace ExploreMac.App.Views;
+namespace FolDir.Mac.Views;
 
 /// <summary>ウィンドウ全体の組み立てとタブの管理。操作の中身は MainWindow.Commands.cs にある。</summary>
 internal sealed partial class MainWindow : Window
@@ -42,7 +42,7 @@ internal sealed partial class MainWindow : Window
 
     public MainWindow(string? location = null)
     {
-        Title = "ExploreMac";
+        Title = "FolDir";
         Width = Settings.Data.Width;
         Height = Settings.Data.Height;
         MinWidth = 720;

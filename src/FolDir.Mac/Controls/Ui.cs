@@ -5,7 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 
-namespace ExploreMac.App.Controls;
+namespace FolDir.Mac.Controls;
 
 /// <summary>コードで画面を組むための短い書き方。</summary>
 internal static class Ui

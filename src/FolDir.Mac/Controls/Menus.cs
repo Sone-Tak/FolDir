@@ -9,9 +9,9 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.Styling;
-using ExploreMac.App.Services;
+using FolDir.Mac.Services;
 
-namespace ExploreMac.App.Controls;
+namespace FolDir.Mac.Controls;
 
 /// <summary>メニューの見た目と、メニューにだけ使う部品。</summary>
 internal static class Menus

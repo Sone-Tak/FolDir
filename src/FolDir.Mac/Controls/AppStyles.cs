@@ -8,7 +8,7 @@ using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.Styling;
 
-namespace ExploreMac.App.Controls;
+namespace FolDir.Mac.Controls;
 
 /// <summary>共通の見た目。ボタンは役割ごとのクラスで分ける。</summary>
 internal static class AppStyles

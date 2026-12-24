@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace ExploreMac.Core.Tests;
+namespace FolDir.Mac.Core.Tests;
 
 public sealed partial class ListingTests : IDisposable
 {
@@ -135,7 +135,7 @@ public sealed partial class ListingTests : IDisposable
 /// <summary>読み直しで、変わっていない項目を使い回す動き。</summary>
 public sealed class ReloadTests : IDisposable
 {
-    private readonly string _root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "exploremac-reload-" + Guid.NewGuid().ToString("N"))).FullName;
+    private readonly string _root = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "foldir-reload-" + Guid.NewGuid().ToString("N"))).FullName;
     public void Dispose() => Directory.Delete(_root, true);
 
     private string Write(string name, string text = "x")

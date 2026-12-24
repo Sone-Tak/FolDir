@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace ExploreMac.Platform.Tests;
+namespace FolDir.Mac.Platform.Tests;
 
 public class TrashTests
 {

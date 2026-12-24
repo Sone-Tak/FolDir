@@ -1,4 +1,4 @@
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 /// <param name="Root">リポジトリの一番上のフォルダ。</param>
 /// <param name="Directory">HEAD のあるフォルダ。ふつうは .git。</param>

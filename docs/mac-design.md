@@ -1,4 +1,4 @@
-# ExploreMac 設計
+# FolDir の Mac 版の設計
 
 Windows のエクスプローラーの操作感を持つ、macOS 用のファイルエクスプローラー。優先事項はパフォーマンスとデザイン。
 
@@ -29,7 +29,7 @@ Core は macOS の画面機能を知らない。ゴミ箱、表示名、種類�
 
 ### 速さの測り方
 
-`EXPLOREMAC_PROBE` に保存先のフォルダを指定して起動すると、起動、スクロール、読み直し、並べ替え、選択を測り、`probe.txt` に書いて終了する。`EXPLOREMAC_PROBE_SEARCH` に語を入れると検索も測る。詳しくは `Services/Probe.cs`。
+`FOLDIR_PROBE` に保存先のフォルダを指定して起動すると、起動、スクロール、読み直し、並べ替え、選択を測り、`probe.txt` に書いて終了する。`FOLDIR_PROBE_SEARCH` に語を入れると検索も測る。詳しくは `Services/Probe.cs`。
 
 ## データを守る方針
 

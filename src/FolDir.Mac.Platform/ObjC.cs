@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 [assembly: DisableRuntimeMarshalling]
 
-namespace ExploreMac.Platform;
+namespace FolDir.Mac.Platform;
 
 [StructLayout(LayoutKind.Sequential)]
 internal readonly record struct CGPoint(double X, double Y);

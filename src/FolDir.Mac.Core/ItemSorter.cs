@@ -1,7 +1,7 @@
 using System.Buffers;
 using System.Runtime.InteropServices;
 
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 public static class ItemSorter
 {

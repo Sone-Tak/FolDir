@@ -1,7 +1,7 @@
 using System.Buffers;
 using System.Runtime.InteropServices;
 
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 /// <summary>
 /// Finder と同じ名前順（file2 は file10 の前、大文字小文字を区別しない）。

@@ -1,6 +1,6 @@
-using ExploreMac.Platform;
+using FolDir.Mac.Platform;
 
-namespace ExploreMac.App.Services;
+namespace FolDir.Mac.Services;
 
 /// <summary>ドライブの一覧。応答しないネットワークドライブで画面が止まらないよう、裏で調べて覚えておく。</summary>
 internal static class Drives

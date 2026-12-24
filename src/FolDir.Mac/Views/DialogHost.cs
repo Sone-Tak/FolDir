@@ -3,9 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using ExploreMac.App.Controls;
+using FolDir.Mac.Controls;
 
-namespace ExploreMac.App.Views;
+namespace FolDir.Mac.Views;
 
 /// <summary>ウィンドウ内に重ねて出す確認画面。続けて呼ばれたら順番に出す。</summary>
 internal sealed class DialogHost : Panel

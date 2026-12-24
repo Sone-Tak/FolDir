@@ -1,0 +1,117 @@
+# Windows 版と Mac 版をビルドする。v で始まるタグを付けると、結果をリリースに公開する。
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths: ['.github/workflows/release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: テスト
+        run: dotnet test tests/FolDir.Core.Tests
+      # Windows App SDK を同梱し、何もインストールしなくても動くようにする。
+      - name: ビルド
+        run: >
+          dotnet publish src/FolDir.Win -c Release -r win-x64
+          -p:Platform=x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true
+          -o publish/FolDir
+      - name: 起動の確認
+        shell: pwsh
+        run: |
+          $p = Start-Process publish/FolDir/FolDir.exe -PassThru
+          Start-Sleep 20
+          $p.Refresh()
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+          $bmp.Save("$pwd/screen-windows.png")
+          if ($p.HasExited) { throw "起動直後に終了しました: $($p.ExitCode)" }
+          if ($p.MainWindowHandle -eq 0) { throw 'ウィンドウが表示されていません' }
+          Stop-Process $p
+      - name: ZIP にまとめる
+        shell: pwsh
+        run: |
+          Get-ChildItem publish/FolDir -Recurse -Filter *.pdb | Remove-Item
+          Compress-Archive publish/FolDir FolDir-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FolDir-windows-x64
+          path: FolDir-windows-x64.zip
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screen-windows
+          path: screen-windows.png
+
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, arch: arm64 }
+          - { os: macos-15-intel, arch: x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: テスト
+        run: scripts/mac/test.sh
+      - name: ビルド
+        run: scripts/mac/build-app.sh
+      - name: 起動の確認
+        run: |
+          codesign --verify --deep --strict dist/FolDir.app
+          lipo -archs dist/FolDir.app/Contents/MacOS/FolDir
+          open dist/FolDir.app
+          sleep 15
+          screencapture -x screen-mac.png || true
+          pgrep -x FolDir
+          pkill -x FolDir
+      - name: ZIP にまとめる
+        run: ditto -c -k --keepParent dist/FolDir.app FolDir-mac-${{ matrix.arch }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FolDir-mac-${{ matrix.arch }}
+          path: FolDir-mac-${{ matrix.arch }}.zip
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screen-mac-${{ matrix.arch }}
+          path: screen-mac.png
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      # GitHub の画面からリリースを作ったときは、すでにあるリリースにファイルを添付する。
+      - name: リリースに公開
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" assets/*.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --notes-file docs/release-notes.md assets/*.zip
+          fi

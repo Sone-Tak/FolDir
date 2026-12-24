@@ -1,8 +1,8 @@
-namespace ExploreMac.Core.Tests;
+namespace FolDir.Mac.Core.Tests;
 
 public sealed class GitAndArchiveTests : IDisposable
 {
-    private readonly string _root = Directory.CreateTempSubdirectory("exploremac-git-").FullName;
+    private readonly string _root = Directory.CreateTempSubdirectory("foldir-git-").FullName;
     public void Dispose() => Directory.Delete(_root, true);
 
     private static CancellationToken Stop => TestContext.Current.CancellationToken;
@@ -56,7 +56,7 @@ public sealed class GitAndArchiveTests : IDisposable
         Assert.Equal("2", File.ReadAllText(Path.Combine(single, "中.txt")));
         var file = Archives.Expand(Archives.Compress([one], Stop), Stop);
         Assert.Equal("-メモ (2).txt", Path.GetFileName(file));
-        Assert.DoesNotContain(Directory.GetFileSystemEntries(_root), p => Path.GetFileName(p).StartsWith(".exploremac"));
+        Assert.DoesNotContain(Directory.GetFileSystemEntries(_root), p => Path.GetFileName(p).StartsWith(".foldir"));
     }
 
     [Fact]

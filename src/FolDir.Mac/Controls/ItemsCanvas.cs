@@ -4,11 +4,11 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
-using ExploreMac.App.Models;
-using ExploreMac.App.Services;
-using ExploreMac.Core;
+using FolDir.Mac.Models;
+using FolDir.Mac.Services;
+using FolDir.Mac.Core;
 
-namespace ExploreMac.App.Controls;
+namespace FolDir.Mac.Controls;
 
 /// <summary>
 /// 項目の一覧を 1 つのコントロールで描く土台。行ごとのコントロールを作らないため、

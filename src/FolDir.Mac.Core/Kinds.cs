@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 /// <summary>種類名とパッケージ判定を拡張子ごとにキャッシュする。</summary>
 public static class Kinds

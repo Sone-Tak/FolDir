@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 
-namespace ExploreMac.App.Controls;
+namespace FolDir.Mac.Controls;
 
 /// <summary>琥珀色のフォルダ。サイズごとに 1 度だけ描いて使い回す。</summary>
 internal static class FolderArt

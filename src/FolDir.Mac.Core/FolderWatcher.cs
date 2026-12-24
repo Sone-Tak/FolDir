@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace ExploreMac.Core;
+namespace FolDir.Mac.Core;
 
 /// <summary>
 /// 1 つのフォルダ直下の変化を FSEvents で知らせる。<paramref name="onChange"/> は専用のキュー上で呼ばれる。
@@ -32,7 +32,7 @@ public sealed unsafe class FolderWatcher : IDisposable
             handle.Free();
             return;
         }
-        _queue = Dispatch.QueueCreate("exploremac.watcher", 0);
+        _queue = Dispatch.QueueCreate("foldir.watcher", 0);
         _handle = handle;
         CoreServices.FSEventStreamSetDispatchQueue(_stream, _queue);
         CoreServices.FSEventStreamStart(_stream);

@@ -4,13 +4,13 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using ExploreMac.App.Controls;
-using ExploreMac.App.Models;
-using ExploreMac.App.Services;
-using ExploreMac.Core;
-using ExploreMac.Platform;
+using FolDir.Mac.Controls;
+using FolDir.Mac.Models;
+using FolDir.Mac.Services;
+using FolDir.Mac.Core;
+using FolDir.Mac.Platform;
 
-namespace ExploreMac.App.Views;
+namespace FolDir.Mac.Views;
 
 /// <summary>一覧の表示域。見出し、一覧、スクロールバー、名前の編集欄、空のときの案内をまとめる。</summary>
 internal sealed class FileView : Grid
@@ -136,7 +136,7 @@ internal sealed class FileView : Grid
 
         if (tab.Error is { IsPermission: true })
         {
-            Lines(Glyphs.Lock, "このフォルダを開く許可がありません", "システム設定の「フルディスクアクセス」でExploreMacを許可すると開けます。");
+            Lines(Glyphs.Lock, "このフォルダを開く許可がありません", "システム設定の「フルディスクアクセス」でFolDirを許可すると開けます。");
             var button = new Button { Content = "システム設定を開く", HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) }.Class("plain");
             button.Click += (_, _) => Workspace.OpenPrivacySettings();
             _message.Children.Add(button);
