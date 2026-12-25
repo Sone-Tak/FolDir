@@ -34,7 +34,8 @@
         <KeyboardAccelerator Key="F11" Invoked="OnFullScreenKey" />
     </Page.KeyboardAccelerators>
 
-    <Grid>
+    <!-- 背景がないと、何もない場所ではマウスのボタンを受け取れない。 -->
+    <Grid Background="Transparent">
         <Grid.RowDefinitions>
             <RowDefinition Height="48" />
             <RowDefinition Height="Auto" />
