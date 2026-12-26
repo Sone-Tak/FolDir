@@ -1,19 +1,25 @@
 <Solution>
   <Configurations>
-    <Platform Name="ARM64" />
     <Platform Name="x64" />
+    <Platform Name="ARM64" />
     <Platform Name="x86" />
   </Configurations>
-  <Folder Name="/src/">
-    <Project Path="src/FolDir.Core/FolDir.Core.csproj" />
-    <Project Path="src/FolDir.Win/FolDir.Win.csproj">
+  <Folder Name="/Windows/">
+    <Project Path="src/FolDir.Win/FolDir.Win.csproj" DefaultStartup="true">
       <Platform Solution="*|ARM64" Project="ARM64" />
       <Platform Solution="*|x64" Project="x64" />
       <Platform Solution="*|x86" Project="x86" />
       <Deploy />
     </Project>
-  </Folder>
-  <Folder Name="/tests/">
+    <Project Path="src/FolDir.Core/FolDir.Core.csproj" />
     <Project Path="tests/FolDir.Core.Tests/FolDir.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Mac/">
+    <Project Path="src/FolDir.Mac/FolDir.Mac.csproj" />
+    <Project Path="src/FolDir.Mac.Core/FolDir.Mac.Core.csproj" />
+    <Project Path="src/FolDir.Mac.Platform/FolDir.Mac.Platform.csproj" />
+    <Project Path="tests/FolDir.Mac.Tests/FolDir.Mac.Tests.csproj" />
+    <Project Path="tests/FolDir.Mac.Core.Tests/FolDir.Mac.Core.Tests.csproj" />
+    <Project Path="tests/FolDir.Mac.Platform.Tests/FolDir.Mac.Platform.Tests.csproj" />
   </Folder>
 </Solution>
