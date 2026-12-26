@@ -1,0 +1,6 @@
+<!-- この OS ではビルドできないプロジェクトを、ソリューションごとビルドしたときに飛ばす。 -->
+<Project>
+  <Target Name="Build">
+    <Message Importance="high" Text="$(MSBuildProjectName) は Windows でだけビルドできるため、飛ばします。" />
+  </Target>
+</Project>
