@@ -32,6 +32,51 @@ public class WindowTests
     });
 
     [Fact]
+    public Task Toolbar_buttons_go_back_and_forward() => UiHost.Run(async ui =>
+    {
+        ui.File("docs/a.txt");
+        await ui.Open();
+        Button Tool(string name) => ui.Window.GetVisualDescendants().OfType<Button>().First(b => Avalonia.Automation.AutomationProperties.GetName(b) == name);
+        void Push(string name)
+        {
+            var button = Tool(name);
+            ui.Click(button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), ui.Window)!.Value);
+        }
+        ui.Click(ui.At("docs"), count: 2);
+        await ui.Until(() => ui.Names is ["a.txt"]);
+        Assert.False(Tool("進む").IsEnabled);
+        Push("戻る");
+        await ui.Until(() => ui.Names is ["docs"]);
+        Push("進む");
+        await ui.Until(() => ui.Names is ["a.txt"]);
+    });
+
+    [Fact]
+    public Task Mouse_side_buttons_go_back_and_forward() => UiHost.Run(async ui =>
+    {
+        ui.File("docs/a.txt");
+        await ui.Open();
+        void Side(Point p, MouseButton button)
+        {
+            ui.Window.MouseDown(p, button);
+            ui.Window.MouseUp(p, button);
+        }
+        var row = ui.At("docs");
+        var header = ui.Window.Files.Canvas.TranslatePoint(new Point(40, -10), ui.Window)!.Value;
+        ui.Click(row, count: 2);
+        await ui.Until(() => ui.Names is ["a.txt"]);
+        var order = ui.Window.ActiveTab.Order;
+        Side(row, MouseButton.XButton1);
+        await ui.Until(() => ui.Names is ["docs"]);
+        Side(row, MouseButton.XButton2);
+        await ui.Until(() => ui.Names is ["a.txt"]);
+        // 見出しの上でも、並べ替えずに移動する。
+        Side(header, MouseButton.XButton1);
+        await ui.Until(() => ui.Names is ["docs"]);
+        Assert.Equal(order, ui.Window.ActiveTab.Order);
+    });
+
+    [Fact]
     public Task Keyboard_and_click_selection() => UiHost.Run(async ui =>
     {
         for (var i = 1; i <= 12; i++) ui.File($"f{i}.txt");

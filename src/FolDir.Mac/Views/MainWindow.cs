@@ -141,6 +141,8 @@ internal sealed partial class MainWindow : Window
         _files.OrderRequested += o => _tab.SetOrder(o);
         _files.RenameRequested += CommitRename;
         RegisterFileDrop();
+        // 一覧や見出しが普通のクリックとして扱う前に受け取る。
+        AddHandler(PointerPressedEvent, OnSideButton, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 
         var typing = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(180) };
         typing.Tick += (_, _) => { typing.Stop(); _tab.Search(_search.Text ?? ""); };
@@ -173,6 +175,17 @@ internal sealed partial class MainWindow : Window
         };
         Settings.ThemeChanged += CheckTheme;
         Closed += (_, _) => { Settings.ThemeChanged -= CheckTheme; foreach (var tab in _tabs) tab.Dispose(); };
+    }
+
+    /// <summary>マウスの側面にある「戻る」「進む」ボタン。</summary>
+    private void OnSideButton(object? sender, PointerPressedEventArgs e)
+    {
+        var properties = e.GetCurrentPoint(this).Properties;
+        if (properties.PointerUpdateKind is not (PointerUpdateKind.XButton1Pressed or PointerUpdateKind.XButton2Pressed)) return;
+        e.Handled = true;
+        // 確認画面の表示中と、左ボタンで囲んだりドラッグしたりしている間は、場所を変えない。
+        if (_dialogs.IsOpen || properties.IsLeftButtonPressed) return;
+        if (properties.PointerUpdateKind == PointerUpdateKind.XButton1Pressed) _tab.GoBack(); else _tab.GoForward();
     }
 
     private async void VerifyNames()

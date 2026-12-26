@@ -5,6 +5,7 @@ using FolDir.Win.Services;
 using FolDir.Win.Shell;
 using FolDir.Win.ViewModels;
 using FolDir.Win.Views;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -54,6 +55,8 @@ namespace FolDir.Win
             Sidebar.ItemsSource = _navigation;
             // TreeView は中クリックを処理済みにするので、処理済みのイベントも受け取る。
             Sidebar.AddHandler(PointerPressedEvent, new PointerEventHandler(OnSidebarPointerPressed), handledEventsToo: true);
+            // 一覧やボタンが処理済みにしたものも含めて、マウスの「戻る」「進む」ボタンを受け取る。
+            AddHandler(PointerPressedEvent, new PointerEventHandler(OnSideButton), handledEventsToo: true);
             Loaded += OnPageLoaded;
         }
 
@@ -388,6 +391,17 @@ namespace FolDir.Win
 
         private void OnBack(object sender, RoutedEventArgs e) => _ = Current?.GoBackAsync();
         private void OnForward(object sender, RoutedEventArgs e) => _ = Current?.GoForwardAsync();
+
+        /// <summary>マウスの側面にある「戻る」「進む」ボタン。</summary>
+        private void OnSideButton(object sender, PointerRoutedEventArgs e)
+        {
+            var properties = e.GetCurrentPoint(this).Properties;
+            // 左ボタンで囲んだりドラッグしたりしている間は、場所を変えない。
+            if (properties.IsLeftButtonPressed) return;
+            if (properties.PointerUpdateKind == PointerUpdateKind.XButton1Pressed) { e.Handled = true; _ = Current?.GoBackAsync(); }
+            else if (properties.PointerUpdateKind == PointerUpdateKind.XButton2Pressed) { e.Handled = true; _ = Current?.GoForwardAsync(); }
+        }
+
         private void OnUp(object sender, RoutedEventArgs e) => _ = Current?.GoUpAsync();
         private void OnRefresh(object sender, RoutedEventArgs e) => Refresh();
 

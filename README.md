@@ -43,7 +43,7 @@ dotnet test tests/FolDir.Core.Tests
 | F2 / Delete / Shift+Delete | 名前の変更 / ごみ箱へ / 完全に削除 |
 | Ctrl+Shift+N / Ctrl+Shift+C | 新しいフォルダー / パスのコピー |
 | Ctrl+T / Ctrl+W / Ctrl+Tab / Ctrl+N | タブを開く / 閉じる / 切り替え / 新しいウィンドウ |
-| Alt+← / Alt+→ / Alt+↑ | 戻る / 進む / 上へ |
+| Alt+← / Alt+→ / Alt+↑ | 戻る / 進む / 上へ（マウスの戻る・進むボタンも使える） |
 | Ctrl+L / Ctrl+F | アドレスを入力 / 検索 |
 | Ctrl+Shift+6 / 3 / 2 | 詳細 / 中アイコン / 大アイコン |
 | Alt+Shift+P / Ctrl+H / F11 | 詳細ウィンドウ / 隠しファイル / 全画面 |
